@@ -1,0 +1,58 @@
+/* 自定义样式 */
+
+.md-typeset h1 {
+    color: #394b59;
+    border-bottom: 2px solid #394b59;
+    padding-bottom: 0.3em;
+}
+
+.md-typeset h2 {
+    color: #394b59;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 0.2em;
+}
+
+.md-typeset code {
+    background-color: #f5f5f5;
+    border-radius: 4px;
+}
+
+[data-md-color-primary="indigo"] .md-typeset code {
+    background-color: #e8eaf6;
+}
+
+/* 表格样式优化 */
+.md-typeset table:not([class]) {
+    font-size: 0.85rem;
+}
+
+.md-typeset table:not([class]) th {
+    background-color: #394b59;
+    color: white;
+}
+
+/* 代码块样式 */
+.md-typeset pre {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+/* 提示框样式 */
+.md-typeset .admonition {
+    border-radius: 8px;
+}
+
+.md-typeset .admonition.note {
+    background-color: #e3f2fd;
+    border-left: 4px solid #2196f3;
+}
+
+.md-typeset .admonition.warning {
+    background-color: #fff3e0;
+    border-left: 4px solid #ff9800;
+}
+
+.md-typeset .admonition.danger {
+    background-color: #ffebee;
+    border-left: 4px solid #f44336;
+}

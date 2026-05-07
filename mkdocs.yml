@@ -1,0 +1,111 @@
+site_name: DFT 入门教程
+site_description: 从零开始学习密度泛函理论 (DFT) 与 VASP 计算
+site_author: DFT Tutorial Team
+site_url: https://haiw201.github.io/dft-tutorial
+
+repo_name: haiw201/dft-tutorial
+repo_url: https://github.com/haiw201/dft-tutorial
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search:
+      lang:
+        - en
+        - zh
+
+nav:
+  - 首页: index.md
+  - 课程目录:
+      - 第一课 什么是 DFT: lessons/01_什么是 DFT.md
+      - 第二课 DFT 基本原理: lessons/02_DFT 基本原理.md
+      - 第三课 DFT 计算流程: lessons/03_DFT 计算流程.md
+      - 第四课 第一个 VASP 计算: lessons/04_第一个 VASP 计算实战.md
+      - 第五课 结构优化计算: lessons/05_结构优化计算.md
+      - 第六课 能带结构计算: lessons/06_能带结构计算.md
+      - 第七课 态密度计算: lessons/07_态密度计算.md
+      - 第八课 光学性质计算: lessons/08_光学性质计算.md
+      - 第九课 磁性计算: lessons/09_磁性计算.md
+      - 第十课 表面计算: lessons/10_表面计算.md
+      - 第十一课 缺陷计算: lessons/11_缺陷计算.md
+      - 第十二课 分子动力学: lessons/12_分子动力学.md
+      - 第十三课 声子计算: lessons/13_声子计算.md
+      - 第十四课 热导率计算: lessons/14_热导率计算.md
+      - 第十五课 DFT 实战案例: lessons/15_DFT实战案例分析.md
+      - 第十六课 VASP 错误排查: lessons/16_VASP计算错误排查.md
+      - 第十七课 高性能计算: lessons/17_高性能计算与集群使用.md
+      - 第十八课 高通量计算: lessons/18_高通量计算与自动化.md
+      - 第十九课 机器学习与 DFT: lessons/19_机器学习与DFT结合.md
+      - 第二十课 课程总结: lessons/20_课程总结与展望.md
+  - 速查表:
+      - VASP INCAR 参数: reference/incar.md
+      - VASP 错误代码: reference/errors.md
+      - Linux 命令: reference/linux.md
+  - 练习题:
+      - 第一课 练习题: exercises/01.md
+      - 第二课 练习题: exercises/02.md
+      - 第三课 练习题: exercises/03.md
+      - 第四课 练习题: exercises/04.md
+      - 第五课 练习题: exercises/05.md
+      - 第六课 练习题: exercises/06.md
+      - 第七课 练习题: exercises/07.md
+      - 第八课 练习题: exercises/08.md
+      - 第九课 练习题: exercises/09.md
+      - 第十课 练习题: exercises/10.md
+      - 第十一课 练习题: exercises/11.md
+      - 第十二课 练习题: exercises/12.md
+      - 第十三课 练习题: exercises/13.md
+      - 第十四课 练习题: exercises/14.md
+      - 第十五课 练习题: exercises/15.md
+      - 第十六课 练习题: exercises/16.md
+      - 第十七课 练习题: exercises/17.md
+      - 第十八课 练习题: exercises/18.md
+      - 第十九课 练习题: exercises/19.md
+      - 第二十课 练习题: exercises/20.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - admonition
+  - pymdownx.details
+  - pymdownx.mark
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - footnotes
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/example/dft-tutorial
+  generator: false
+
+extra_css:
+  - stylesheets/extra.css
