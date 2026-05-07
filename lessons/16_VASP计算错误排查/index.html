@@ -1,0 +1,4590 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从零开始学习密度泛函理论 (DFT) 与 VASP 计算">
+      
+      
+        <meta name="author" content="DFT Tutorial Team">
+      
+      
+        <link rel="canonical" href="https://haiw201.github.io/dft-tutorial/lessons/16_VASP%E8%AE%A1%E7%AE%97%E9%94%99%E8%AF%AF%E6%8E%92%E6%9F%A5/">
+      
+      
+        <link rel="prev" href="../15_DFT%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/">
+      
+      
+        <link rel="next" href="../17_%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97%E4%B8%8E%E9%9B%86%E7%BE%A4%E4%BD%BF%E7%94%A8/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第十六课 VASP 错误排查 - DFT 入门教程</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#vasp" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DFT 入门教程" class="md-header__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DFT 入门教程
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第十六课 VASP 错误排查
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-tabs__link">
+          
+  
+  
+  课程目录
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/incar/" class="md-tabs__link">
+          
+  
+  
+  速查表
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../exercises/01/" class="md-tabs__link">
+          
+  
+  
+  练习题
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DFT 入门教程" class="md-nav__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DFT 入门教程
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程目录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    课程目录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 什么是 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_DFT%20%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 DFT 基本原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_DFT%20%E8%AE%A1%E7%AE%97%E6%B5%81%E7%A8%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 DFT 计算流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_%E7%AC%AC%E4%B8%80%E4%B8%AA%20VASP%20%E8%AE%A1%E7%AE%97%E5%AE%9E%E6%88%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 第一个 VASP 计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E7%BB%93%E6%9E%84%E4%BC%98%E5%8C%96%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 结构优化计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E8%83%BD%E5%B8%A6%E7%BB%93%E6%9E%84%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 能带结构计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E6%80%81%E5%AF%86%E5%BA%A6%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 态密度计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_%E5%85%89%E5%AD%A6%E6%80%A7%E8%B4%A8%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 光学性质计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_%E7%A3%81%E6%80%A7%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 磁性计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_%E8%A1%A8%E9%9D%A2%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 表面计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_%E7%BC%BA%E9%99%B7%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 缺陷计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_%E5%88%86%E5%AD%90%E5%8A%A8%E5%8A%9B%E5%AD%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 分子动力学
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13_%E5%A3%B0%E5%AD%90%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 声子计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14_%E7%83%AD%E5%AF%BC%E7%8E%87%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 热导率计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15_DFT%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 DFT 实战案例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 VASP 错误排查
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 VASP 错误排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        课程概述
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、错误排查方法论
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、错误排查方法论">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 系统性错误排查流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 常用调试参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、SCF 相关错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、SCF 相关错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 SCF 循环不收敛
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.1 SCF 循环不收敛">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：初始电荷密度不合理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ismear-sigma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：ISMEAR 和 SIGMA 设置不当
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kpar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因三：KPAR 设置不当
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-edwav" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 EDWAV 错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2 EDWAV 错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#encut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：ENCUT 过小
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：k 点过于密集
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#poscar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因三：POSCAR 结构不合理
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-rhosyg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Rhosyg 错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.3 Rhosyg 错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chgcar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：CHGCAR 格式问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：网格参数不匹配
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-symtet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 原子坐标异常（SYMTET 错误）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.4 原子坐标异常（SYMTET 错误）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因：原子坐标偏离对称位置
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、结构优化错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、结构优化错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-ibrion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 IBRION 参数错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1 IBRION 参数错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ibrion5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误一：IBRION=5 用于磁性体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ibrion3-nsw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误二：IBRION=3 与 NSW 冲突
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 晶格优化不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-ediff-ediffg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 EDIFF 和 EDIFFG 混淆
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-nsw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 NSW 设置问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、能带与态密度错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、能带与态密度错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-icharg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 ICHARG 参数详解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-kpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 KPOINTS 能带路径错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-lorbit-doscar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 LORBIT 和 DOSCAR 问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 带隙计算异常
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、收敛性问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、收敛性问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 金属体系收敛困难
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 半导体收敛策略
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 力和应力收敛困难
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、内存与性能问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、内存与性能问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 内存不足错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 内存不足错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法一：减小实空间网格
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encut_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法二：降低 ENCUT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lplane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法三：使用 LPLANE
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 并行效率优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、特殊体系错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、特殊体系错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 磁性体系问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 表面计算偶极问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 分子动力学错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、错误信息速查表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、错误信息速查表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 SCF 相关错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 结构优化错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 能带和 DOS 错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 性能和内存错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、实战案例
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="九、实战案例">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cu-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例一：Cu 金属 SCF 不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tio2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例二：TiO2 表面晶格不优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#si" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例三：Si 能带带隙为负
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十、最佳实践清单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十、最佳实践清单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 计算前检查清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 计算中监控清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 计算后验证清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17_%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97%E4%B8%8E%E9%9B%86%E7%BE%A4%E4%BD%BF%E7%94%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 高性能计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18_%E9%AB%98%E9%80%9A%E9%87%8F%E8%AE%A1%E7%AE%97%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 高通量计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19_%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E4%B8%8EDFT%E7%BB%93%E5%90%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 机器学习与 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20_%E8%AF%BE%E7%A8%8B%E6%80%BB%E7%BB%93%E4%B8%8E%E5%B1%95%E6%9C%9B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 课程总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    速查表
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    速查表
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/incar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP INCAR 参数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP 错误代码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux 命令
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    练习题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    练习题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/15/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        课程概述
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、错误排查方法论
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、错误排查方法论">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 系统性错误排查流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 常用调试参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、SCF 相关错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、SCF 相关错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 SCF 循环不收敛
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.1 SCF 循环不收敛">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：初始电荷密度不合理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ismear-sigma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：ISMEAR 和 SIGMA 设置不当
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kpar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因三：KPAR 设置不当
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-edwav" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 EDWAV 错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.2 EDWAV 错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#encut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：ENCUT 过小
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：k 点过于密集
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#poscar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因三：POSCAR 结构不合理
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-rhosyg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Rhosyg 错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.3 Rhosyg 错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chgcar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因一：CHGCAR 格式问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因二：网格参数不匹配
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-symtet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 原子坐标异常（SYMTET 错误）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.4 原子坐标异常（SYMTET 错误）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        原因：原子坐标偏离对称位置
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、结构优化错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、结构优化错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-ibrion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 IBRION 参数错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1 IBRION 参数错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ibrion5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误一：IBRION=5 用于磁性体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ibrion3-nsw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误二：IBRION=3 与 NSW 冲突
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 晶格优化不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-ediff-ediffg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 EDIFF 和 EDIFFG 混淆
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-nsw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 NSW 设置问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、能带与态密度错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、能带与态密度错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-icharg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 ICHARG 参数详解
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-kpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 KPOINTS 能带路径错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-lorbit-doscar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 LORBIT 和 DOSCAR 问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 带隙计算异常
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、收敛性问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、收敛性问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 金属体系收敛困难
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 半导体收敛策略
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 力和应力收敛困难
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、内存与性能问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、内存与性能问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 内存不足错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 内存不足错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法一：减小实空间网格
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encut_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法二：降低 ENCUT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lplane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        方法三：使用 LPLANE
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 并行效率优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、特殊体系错误
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、特殊体系错误">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 磁性体系问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 表面计算偶极问题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 分子动力学错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、错误信息速查表
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、错误信息速查表">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 SCF 相关错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 结构优化错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 能带和 DOS 错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 性能和内存错误
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、实战案例
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="九、实战案例">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cu-scf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例一：Cu 金属 SCF 不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tio2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例二：TiO2 表面晶格不优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#si" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        案例三：Si 能带带隙为负
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十、最佳实践清单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十、最佳实践清单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 计算前检查清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 计算中监控清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 计算后验证清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="vasp">VASP 计算错误排查与解决方案<a class="headerlink" href="#vasp" title="Permanent link">&para;</a></h1>
+<h2 id="_1">课程概述<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p><strong>课程名称</strong>: VASP 计算错误排查与解决方案
+<strong>课程类型</strong>: 实战技巧课
+<strong>预计课时</strong>: 55 分钟
+<strong>学习目标</strong>: 掌握 VASP 计算中的常见错误类型、原因分析方法和解决方案
+<strong>前置知识</strong>: DFT 入门系列课程基础</p>
+<hr />
+<h2 id="_2">一、错误排查方法论<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 系统性错误排查流程<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p><strong>错误排查四步法</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌─────────────────────────────────────────────────────────────┐
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│                    第一步：读懂错误信息                       │
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│  - 区分 WARNING、ERROR、FATAL 的严重程度                      │
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  - 查看 OUTCAR 结尾的详细错误描述                             │
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│  - 记录错误代码和错误信息                                     │
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>└─────────────────────────────────────────────────────────────┘
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                              ↓
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>┌─────────────────────────────────────────────────────────────┐
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│                    第二步：分类问题类型                        │
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│  - SCF 收敛问题（电子步）                                     │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│  - 结构优化问题（离子步）                                      │
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│  - 参数设置问题                                               │
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│  - 内存/性能问题                                             │
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│  - 文件系统问题                                               │
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>└─────────────────────────────────────────────────────────────┘
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>                              ↓
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>┌─────────────────────────────────────────────────────────────┐
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│                    第三步：针对性解决                          │
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│  - 查阅错误信息速查表                                         │
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>│  - 检查输入文件语法和逻辑                                      │
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│  - 调整相关参数                                               │
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│  - 必要时简化模型测试                                         │
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>└─────────────────────────────────────────────────────────────┘
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>                              ↓
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>┌─────────────────────────────────────────────────────────────┐
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│                    第四步：验证解决方案                        │
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  - 运行修改后的计算                                           │
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  - 确认问题解决                                               │
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│  - 记录解决方案供以后参考                                      │
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>└─────────────────────────────────────────────────────────────┘
+</code></pre></div>
+<h3 id="12">1.2 常用调试参数<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p><strong>ISYM 设置</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>ISYM</th>
+<th>含义</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>关闭对称性</td>
+<td>磁性体系、非对称结构</td>
+</tr>
+<tr>
+<td>1</td>
+<td>默认对称性</td>
+<td>常规计算</td>
+</tr>
+<tr>
+<td>2</td>
+<td>保留对称性</td>
+<td>需要精确对称性</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>只读结构</td>
+<td>结构不变时的快速测试</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LDEBUG 参数</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>LDEBUG = .TRUE.  ! 输出详细调试信息
+</code></pre></div>
+<hr />
+<h2 id="scf">二、SCF 相关错误<a class="headerlink" href="#scf" title="Permanent link">&para;</a></h2>
+<h3 id="21-scf">2.1 SCF 循环不收敛<a class="headerlink" href="#21-scf" title="Permanent link">&para;</a></h3>
+<p><strong>问题描述</strong>：
+电子自洽迭代无法达到收敛标准，OUTCAR 中显示大量迭代但能量持续波动。</p>
+<p><strong>OUTCAR 典型表现</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>DAV:   1    -0.123456789E+05   0.12345E+02  0.12345E-04
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>DAV:   2    -0.123456789E+05   0.12345E+00  0.12345E-05
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>DAV:   3    -0.123456789E++05  0.12345E+01  0.12345E-04
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>DAV:   4    -0.123456789E+05   0.12345E+02  0.12345E-04
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>...
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>      1 F= 0.123456789E+05 E0= 0.123456789E+05  d E = 0.123456E-01
+</code></pre></div></p>
+<p>能量在几个值之间振荡，无法收敛。</p>
+<p><strong>原因分析与解决方案</strong>：</p>
+<h4 id="_3">原因一：初始电荷密度不合理<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h4>
+<p><strong>诊断方法</strong>：
+- 检查是否使用了不合适的 CHGCAR
+- 检查 ICHARG 设置</p>
+<p><strong>解决方案</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ICHARG = 2  ! 默认自洽计算，从原子叠加开始
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>! 或
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ICHARG = 0  ! 完全从头计算
+</code></pre></div>
+<p><strong>完整示例</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>SYSTEM = Fe2O3_relax
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ENCUT = 500
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>EDIFF = 1E-5
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ISMEAR = 0
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>SIGMA = 0.05
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ICHARG = 2  ! 重新开始自洽
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>LCHARG = .TRUE.  ! 保存新的 CHGCAR
+</code></pre></div></p>
+<h4 id="ismear-sigma">原因二：ISMEAR 和 SIGMA 设置不当<a class="headerlink" href="#ismear-sigma" title="Permanent link">&para;</a></h4>
+<p><strong>金属体系</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ISMEAR = 1     ! Methfessel-Paxton method
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>SIGMA = 0.1   ! 典型金属 smearing 值
+</code></pre></div></p>
+<p><strong>半导体体系</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ISMEAR = 0     ! Gaussian method
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>SIGMA = 0.05   ! 小 smearing
+</code></pre></div></p>
+<p><strong>常见错误</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>! 错误：半导体用了大 smearing
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ISMEAR = 1
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>SIGMA = 0.2
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>! 正确
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>ISMEAR = 0
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>SIGMA = 0.05
+</code></pre></div></p>
+<h4 id="kpar">原因三：KPAR 设置不当<a class="headerlink" href="#kpar" title="Permanent link">&para;</a></h4>
+<p><strong>大体系并行建议</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>KPAR = 4  ! k 点并行，减少通信
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>NPAR = 8  ! 保持 NPAR × KPAR = 总核数
+</code></pre></div></p>
+<h3 id="22-edwav">2.2 EDWAV 错误<a class="headerlink" href="#22-edwav" title="Permanent link">&para;</a></h3>
+<p><strong>错误信息</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>EDWAV:  trouble with imid=     1
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>EDWAV:  trouble with imid=     2
+</code></pre></div></p>
+<p><strong>含义</strong>：波函数求解器在迭代过程中出现问题。</p>
+<p><strong>原因分析与解决方案</strong>：</p>
+<h4 id="encut">原因一：ENCUT 过小<a class="headerlink" href="#encut" title="Permanent link">&para;</a></h4>
+<p><strong>诊断</strong>：检查 ENCUT 是否小于 POTCAR 中的 ENMAX。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>! 检查 POTCAR 中的 ENMAX
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>$ grep ENMAX POTCAR
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>... ENMAX =  250.0000; ENMIN =  200.0000 eV
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>! ENCUT 应该至少为 ENMAX，推荐 1.3 倍
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>ENCUT = 325  ! 250 × 1.3
+</code></pre></div></p>
+<h4 id="k">原因二：k 点过于密集<a class="headerlink" href="#k" title="Permanent link">&para;</a></h4>
+<p><strong>诊断</strong>：k 点数量过多，导致倒空间中某些点能量变化剧烈。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>! 原始设置（可能过多）
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>KPOINTS
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>0
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Monkhorst-Pack
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>15 15 15
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>0 0 0
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>! 调整后
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>KPOINTS
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>0
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>Monkhorst-Pack
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>11 11 11
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>0 0 0
+</code></pre></div></p>
+<h4 id="poscar">原因三：POSCAR 结构不合理<a class="headerlink" href="#poscar" title="Permanent link">&para;</a></h4>
+<p><strong>诊断</strong>：检查原子坐标和晶格常数是否合理。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># 使用 vaspkit 检查结构</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>$<span class="w"> </span>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span><span class="w">  </span><span class="o">(</span>查看结构<span class="o">)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>$<span class="w"> </span>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">3</span><span class="w">  </span><span class="o">(</span>验证结构<span class="o">)</span>
+</code></pre></div></p>
+<h3 id="23-rhosyg">2.3 Rhosyg 错误<a class="headerlink" href="#23-rhosyg" title="Permanent link">&para;</a></h3>
+<p><strong>错误信息</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Rhosyg: invalid message from slave     1
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Rhosyg: invalid message from slave     2
+</code></pre></div></p>
+<p><strong>含义</strong>：从节点在处理电荷密度时发送了无效消息。</p>
+<p><strong>原因分析与解决方案</strong>：</p>
+<h4 id="chgcar">原因一：CHGCAR 格式问题<a class="headerlink" href="#chgcar" title="Permanent link">&para;</a></h4>
+<p><strong>诊断</strong>：ICHARG=10 或 11 读取的 CHGCAR 来自不兼容的计算。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>! 错误：ICHARG=11 但 CHGCAR 不存在或格式不对
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ICHARG = 11
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>! 正确：先做 SCF 生成 CHGCAR
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>ICHARG = 2
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>LCHARG = .TRUE.
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>! 然后再做非自洽计算
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>ICHARG = 11
+</code></pre></div></p>
+<h4 id="_4">原因二：网格参数不匹配<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h4>
+<p><strong>诊断</strong>：当前计算的 NGX、NGY、NGZ 与 CHGCAR 不同。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>! 确保网格参数一致
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>NGX = 40
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>NGY = 40
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>NGZ = 40
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>! 或者让程序自动设置
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>! 删除手动设置的 NGX NGY NGZ
+</code></pre></div></p>
+<h3 id="24-symtet">2.4 原子坐标异常（SYMTET 错误）<a class="headerlink" href="#24-symtet" title="Permanent link">&para;</a></h3>
+<p><strong>错误信息</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>SYMTET: Can not find symmetry to subgroup
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>Your config is far from symmetric
+</code></pre></div></p>
+<p><strong>原因分析与解决方案</strong>：</p>
+<h4 id="_5">原因：原子坐标偏离对称位置<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h4>
+<p><strong>解决方案</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>! 方案一：关闭对称性
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>ISYM = 0
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>! 方案二：调整坐标使其接近对称位置
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>! 使用 vaspkit 修复
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>$ vaspkit -&gt; 1 -&gt; 2
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>! 方案三：使用更宽松的对称性容差
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>SYMPREC = 1E-3  ! 默认 1E-5
+</code></pre></div>
+<hr />
+<h2 id="_6">三、结构优化错误<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h3 id="31-ibrion">3.1 IBRION 参数错误<a class="headerlink" href="#31-ibrion" title="Permanent link">&para;</a></h3>
+<p><strong>IBRION 合法值及其含义</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>IBRION</th>
+<th>算法</th>
+<th>适用场景</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-1</td>
+<td>无优化</td>
+<td>分子动力学</td>
+<td>NSW 步移动原子</td>
+</tr>
+<tr>
+<td>0</td>
+<td>静力学</td>
+<td>固定结构</td>
+<td>只算力不下移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>共轭梯度</td>
+<td>通用优化</td>
+<td>稳定</td>
+</tr>
+<tr>
+<td>2</td>
+<td>阻尼分子动力学</td>
+<td>通用优化</td>
+<td>快速</td>
+</tr>
+<tr>
+<td>3</td>
+<td>有限差分</td>
+<td>DFPT</td>
+<td>通用但慢</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DFPT</td>
+<td>声子计算</td>
+<td>需要IBRION=8前置</td>
+</tr>
+<tr>
+<td>6</td>
+<td>自动恢复</td>
+<td>优化</td>
+<td>推荐用于晶格</td>
+</tr>
+<tr>
+<td>7</td>
+<td>自动恢复</td>
+<td>优化</td>
+<td>推荐用于晶格</td>
+</tr>
+<tr>
+<td>8</td>
+<td>DFPT</td>
+<td>声子+光学</td>
+<td>需要提前SCF</td>
+</tr>
+<tr>
+<td>44</td>
+<td>NEB</td>
+<td>过渡态</td>
+<td>CI-NEB 方法</td>
+</tr>
+<tr>
+<td>57</td>
+<td>NEB</td>
+<td>扩散</td>
+<td>dimer 方法</td>
+</tr>
+</tbody>
+</table>
+<p><strong>常见错误及解决方案</strong>：</p>
+<h4 id="ibrion5">错误一：IBRION=5 用于磁性体系<a class="headerlink" href="#ibrion5" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>! 错误：IBRION=5 不支持磁性
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>IBRION = 5
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>ISPIN = 2
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>MAGMOM = 5*2.5 3*4.0
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>! 正确：磁性体系使用 IBRION=2
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>IBRION = 2
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>ISPIN = 2
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>MAGMOM = 5*2.5 3*4.0
+</code></pre></div>
+<h4 id="ibrion3-nsw">错误二：IBRION=3 与 NSW 冲突<a class="headerlink" href="#ibrion3-nsw" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>! 错误：IBRION=3 需要 NSW&gt;0
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>IBRION = 3
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>NSW = 0
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>! 正确：IBRION=3 用于有限差分，IBRION=2 用于常规优化
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>IBRION = 2
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>NSW = 100
+</code></pre></div>
+<h3 id="32">3.2 晶格优化不收敛<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p><strong>问题描述</strong>：晶格常数在优化过程中完全不变化，或变化极小。</p>
+<p><strong>完整诊断流程</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>┌──────────────────────────────────────────────────────────────┐
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>│              晶格优化不收敛诊断流程                            │
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>├──────────────────────────────────────────────────────────────┤
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>│                                                              │
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>│  问题：ISIF &lt; 3 ?                                            │
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>│    ↓ 是                                                      │
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>│  【检查】ISIF 应 &gt;= 3 才能优化晶格                            │
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>│                                                              │
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>│  问题：cell_factor 过小 ?                                      │
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>│    ↓ 是                                                      │
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>│  【建议】cell_factor = 2.0                                    │
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>│                                                              │
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>│  问题：LATTICE_VECTORS 缺少 m 标记 ?                          │
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>│    ↓ 是                                                      │
+<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>│  【检查】每个晶格矢量后需要 &quot;m 1 1 1&quot; 标记                      │
+<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>│                                                              │
+<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>│  问题：calculation != cell-relax ?                            │
+<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>│    ↓ 是                                                      │
+<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>│  【设置】calculation = cell-relax                             │
+<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>│                                                              │
+<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a>│  问题：stress_thr 过严 ?                                       │
+<a id="__codelineno-20-22" name="__codelineno-20-22" href="#__codelineno-20-22"></a>│    ↓ 是                                                      │
+<a id="__codelineno-20-23" name="__codelineno-20-23" href="#__codelineno-20-23"></a>│  【建议】stress_thr = 5.0 (kBar)                              │
+<a id="__codelineno-20-24" name="__codelineno-20-24" href="#__codelineno-20-24"></a>│                                                              │
+<a id="__codelineno-20-25" name="__codelineno-20-25" href="#__codelineno-20-25"></a>└──────────────────────────────────────────────────────────────┘
+</code></pre></div>
+<p><strong>完整示例</strong>：</p>
+<p>INCAR 文件：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>SYSTEM = TiO2_cell_relax
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>ENCUT = 500
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>EDIFF = 1E-5
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>EDIFFG = -0.02
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>! 晶格优化关键参数
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>IBRION = 2
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>ISIF = 3
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>NSW = 100
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>cell_factor = 2.0
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>! 收敛标准
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>EDIFFG = -0.02  ! 力收敛
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>stress_thr = 5.0  ! 应力收敛 (kBar)
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>! smearing（根据材料选择）
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>ISMEAR = 0
+<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>SIGMA = 0.05
+</code></pre></div></p>
+<p>检查 STRU（ABACUS）或 POSCAR（VASP）文件。</p>
+<h3 id="33-ediff-ediffg">3.3 EDIFF 和 EDIFFG 混淆<a class="headerlink" href="#33-ediff-ediffg" title="Permanent link">&para;</a></h3>
+<p><strong>EDIFF</strong>：电子收敛标准（能量）</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>EDIFF = 1E-5  ! eV，SCF 收敛标准
+</code></pre></div>
+<p><strong>EDIFFG</strong>：离子收敛标准（能量或力）</p>
+<table>
+<thead>
+<tr>
+<th>EDIFFG</th>
+<th>含义</th>
+<th>单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>负值，如 -0.02</td>
+<td>力收敛标准</td>
+<td>eV/Å</td>
+</tr>
+<tr>
+<td>正值，如 0.02</td>
+<td>能量收敛标准</td>
+<td>eV</td>
+</tr>
+</tbody>
+</table>
+<p><strong>常见错误</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>! 错误：EDIFFG = 0.01 想要力收敛，但这是能量标准
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>EDIFFG = 0.01  ! 0.01 eV 能量变化
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>! 正确：力收敛应为负值
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>EDIFFG = -0.01  ! 0.01 eV/Å 力
+</code></pre></div></p>
+<h3 id="34-nsw">3.4 NSW 设置问题<a class="headerlink" href="#34-nsw" title="Permanent link">&para;</a></h3>
+<p><strong>NSW 过大问题</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>! 问题：NSW=1000 过长，可能导致结构发散
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>NSW = 1000
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>! 正确策略：分步优化
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>! 第一步：快速粗优化
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>NSW = 30
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>EDIFFG = -0.05
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>! 第二步：基于结果精细优化
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>NSW = 50
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>EDIFFG = -0.02
+</code></pre></div></p>
+<p><strong>监测优化进度</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># 实时监控结构变化</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>tail<span class="w"> </span>-f<span class="w"> </span>OUTCAR<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;(EDIFF|total stress|NSW)&quot;</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># 查看原子受力</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>grep<span class="w"> </span><span class="s2">&quot;FORCE on ion&quot;</span><span class="w"> </span>OUTCAR
+</code></pre></div></p>
+<hr />
+<h2 id="_7">四、能带与态密度错误<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h3 id="41-icharg">4.1 ICHARG 参数详解<a class="headerlink" href="#41-icharg" title="Permanent link">&para;</a></h3>
+<p><strong>ICHARG 完整取值表</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>ICHARG</th>
+<th>名称</th>
+<th>说明</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>从头计算</td>
+<td>不读任何电荷</td>
+<td>测试初始结构</td>
+</tr>
+<tr>
+<td>1</td>
+<td>原子叠加</td>
+<td>读原子轨道叠加</td>
+<td>非常规初始猜测</td>
+</tr>
+<tr>
+<td>2</td>
+<td>自洽计算</td>
+<td>默认值</td>
+<td>标准 SCF</td>
+</tr>
+<tr>
+<td>11</td>
+<td>非自洽-电荷</td>
+<td>读CHGCAR</td>
+<td>能带计算</td>
+</tr>
+<tr>
+<td>12</td>
+<td>非自洽-全部</td>
+<td>读CHGCAR和WAVECAR</td>
+<td>更精确能带</td>
+</tr>
+</tbody>
+</table>
+<p><strong>标准能带计算流程</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Step 1: SCF 计算
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>INCAR:
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>  ICHARG = 2
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>  EDIFF = 1E-6
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>  LCHARG = .TRUE.
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>  LWAVE = .TRUE.
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>Step 2: 能带计算
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>INCAR:
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>  ICHARG = 11
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>  LCHARG = .FALSE.
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>  LORBIT = 11
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>
+<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>Step 3: 处理结果
+<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>使用 p4vasp, vaspy, pyprocar 等绘图
+</code></pre></div></p>
+<p><strong>常见错误</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>! 错误 1：ICHARG=11 但没有 CHGCAR
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>ICHARG = 11
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>! OUTCAR 会显示：could not restart from CHGCAR
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>! 错误 2：想做能带但 ICHARG=2
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>ICHARG = 2  ! 这会重新自洽，不是能带
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a>! 错误 3：KPOINTS 路径不对
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>! 能带计算需要高对称点路径，不是 Monkhorst-Pack
+</code></pre></div></p>
+<h3 id="42-kpoints">4.2 KPOINTS 能带路径错误<a class="headerlink" href="#42-kpoints" title="Permanent link">&para;</a></h3>
+<p><strong>错误示例</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>! 错误：能带计算用了 Monkhorst-Pack
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>KPOINTS
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>0
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>Monkhorst-Pack
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>11 11 11
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>0 0 0
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>! 正确：能带计算用 Line-mode
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>KPOINTS
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>80
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>Line-mode
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>reciprocal
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>0.0  0.0  0.0  ! Γ
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>0.5  0.0  0.5  ! X
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>0.5  0.0  0.5  ! X
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>0.5  0.5  0.5  ! L
+</code></pre></div></p>
+<p><strong>Si 的标准能带路径</strong>（FCC）：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Γ (0,0,0) → X (0.5,0,0.5) → W (0.5,0.25,0.75) → X (0.5,0,0.5) → Γ (0,0,0)
+</code></pre></div></p>
+<p><strong>使用 vaspkit 生成 KPOINTS</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>$<span class="w"> </span>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">3</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">303</span><span class="w">  </span>!<span class="w"> </span>Si<span class="w"> </span>能带路径
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>$<span class="w"> </span>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">3</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">304</span><span class="w">  </span>!<span class="w"> </span>CdTe<span class="w"> </span>能带路径
+</code></pre></div></p>
+<h3 id="43-lorbit-doscar">4.3 LORBIT 和 DOSCAR 问题<a class="headerlink" href="#43-lorbit-doscar" title="Permanent link">&para;</a></h3>
+<p><strong>LORPORT 详解</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>LORBIT</th>
+<th>输出文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>无 DOSCAR</td>
+<td>不计算 DOS</td>
+</tr>
+<tr>
+<td>11</td>
+<td>DOSCAR</td>
+<td>总 DOS + 分波 DOS</td>
+</tr>
+<tr>
+<td>12</td>
+<td>DOSCAR + PROJCAR</td>
+<td>总 DOS + 投影 DOS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NPAR 和 LORBIT 关系</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>! LORBIT=11 要求 NPAR=1 或不大于 k 点数
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>NPAR = 1
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>LORBIT = 11
+</code></pre></div></p>
+<p><strong>POTCAR 问题导致 DOS 错误</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># 检查 POTCAR 是否完整</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>$<span class="w"> </span>grep<span class="w"> </span>POTCAR<span class="w"> </span>POSCAR
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="c1"># 应该看到所有元素</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="c1"># 完整 POTCAR 示例</span>
+<a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>POTCAR:
+<a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a>PAW_PBE<span class="w"> </span>Si<span class="w"> </span>05Jan2001
+<a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a>PAW_PBE<span class="w"> </span>C<span class="w"> </span>08Apr2002
+<a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a>...
+</code></pre></div></p>
+<h3 id="44">4.4 带隙计算异常<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<p><strong>带隙为负</strong>：</p>
+<p>可能原因：
+1. 体系是金属（无带隙）
+2. ICHARG 设置错误
+3. PBE 泛函固有误差（极端情况）</p>
+<p>诊断和解决：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>! 诊断：检查体系是否应该是金属
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>grep &quot;E-fermi&quot; OUTCAR
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a># 如果 Fermi 能级处有电子态，体系可能是金属
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>! 解决方案：使用实验带隙验证
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a># Si: PBE 0.7 eV, 实验 1.12 eV (正常)
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a># 如果算出负值，检查 ICHARG
+</code></pre></div></p>
+<p><strong>带隙过大或过小</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>体系</th>
+<th>PBE 带隙</th>
+<th>实验值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Si</td>
+<td>0.7 eV</td>
+<td>1.12 eV</td>
+<td>低估 37%</td>
+</tr>
+<tr>
+<td>GaAs</td>
+<td>0.8 eV</td>
+<td>1.42 eV</td>
+<td>低估 44%</td>
+</tr>
+<tr>
+<td>TiO2</td>
+<td>2.0 eV</td>
+<td>3.0 eV</td>
+<td>低估 33%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>解决方案 - 使用 HSE06</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>SYSTEM = Si_HSE06
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ENCUT = 400
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>! HSE06 参数
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>LHFCALC = .TRUE.
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>HFSCREEN = 0.2
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>AEXX = 0.25
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>GGA = Mg
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>
+<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>ISMEAR = 0
+<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>SIGMA = 0.05
+</code></pre></div></p>
+<hr />
+<h2 id="_8">五、收敛性问题<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 金属体系收敛困难<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p><strong>问题根源</strong>：Fermi 能级处的阶梯函数导致收敛问题。</p>
+<p><strong>ISMEAR 方法对比</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>ISMEAR</th>
+<th>方法</th>
+<th>适用对象</th>
+<th>精度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Gaussian</td>
+<td>半导体</td>
+<td>高</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Methfessel-Paxton</td>
+<td>金属</td>
+<td>高效</td>
+</tr>
+<tr>
+<td>2</td>
+<td>smearing</td>
+<td>通用</td>
+<td>中</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>Blöchl</td>
+<td>全部</td>
+<td>最高</td>
+</tr>
+</tbody>
+</table>
+<p><strong>完整金属收敛解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>SYSTEM = Cu_metal
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>ENCUT = 400
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>! 金属关键参数
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>ISMEAR = 1     ! Methfessel-Paxton
+<a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>SIGMA = 0.1    ! 典型值
+<a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>
+<a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a>! 混合参数优化
+<a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a>AMIX = 0.2     ! 减小混合
+<a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a>BMIX = 0.0001  ! 减小阻碍
+<a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>
+<a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a>! 电子收敛
+<a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>EDIFF = 1E-6
+<a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a>NELM = 120     ! 增加最大步数
+<a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a>
+<a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a>! k 点（金属需要密集）
+<a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>KPOINTS
+<a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>0
+<a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a>Monkhorst-Pack
+<a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a>15 15 15
+<a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a>0 0 0
+</code></pre></div></p>
+<h3 id="52">5.2 半导体收敛策略<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<p><strong>半导体收敛最佳实践</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>SYSTEM = Si_semiconductor
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>ENCUT = 400
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>! 半导体参数
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>ISMEAR = 0     ! Gaussian
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>SIGMA = 0.05   ! 小展宽
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>! 稳定收敛设置
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>ALGO = Fast    ! 使用快速算法
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>NELMIN = 4     ! 最小电子步数
+<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a>NELM = 100     ! 最大电子步数
+<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a>
+<a id="__codelineno-36-13" name="__codelineno-36-13" href="#__codelineno-36-13"></a>EDIFF = 1E-6
+</code></pre></div></p>
+<p><strong>ALGO 参数详解</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>ALGO</th>
+<th>算法</th>
+<th>速度</th>
+<th>稳定性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>Davidson</td>
+<td>中</td>
+<td>中</td>
+</tr>
+<tr>
+<td>Fast</td>
+<td>混合</td>
+<td>快</td>
+<td>中</td>
+</tr>
+<tr>
+<td>VeryFast</td>
+<td>预条件</td>
+<td>最快</td>
+<td>低</td>
+</tr>
+<tr>
+<td>All</td>
+<td>直接</td>
+<td>慢</td>
+<td>高</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53">5.3 力和应力收敛困难<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<p><strong>分步优化策略</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>! ============ 第一步：原子位置优化 ============
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>SYSTEM = Step1_atoms_only
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>ENCUT = 400
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>IBRION = 2
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>ISIF = 2     ! 只优化原子
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a>NSW = 50
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>EDIFFG = -0.05  ! 粗收敛
+<a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>
+<a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a>ISMEAR = 0
+<a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>SIGMA = 0.05
+<a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a>
+<a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>! ============ 第二步：晶格优化 ============
+<a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a>SYSTEM = Step2_lattice
+<a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a>ENCUT = 400
+<a id="__codelineno-37-16" name="__codelineno-37-16" href="#__codelineno-37-16"></a>
+<a id="__codelineno-37-17" name="__codelineno-37-17" href="#__codelineno-37-17"></a>IBRION = 2
+<a id="__codelineno-37-18" name="__codelineno-37-18" href="#__codelineno-37-18"></a>ISIF = 3     ! 优化原子+晶格
+<a id="__codelineno-37-19" name="__codelineno-37-19" href="#__codelineno-37-19"></a>NSW = 100
+<a id="__codelineno-37-20" name="__codelineno-37-20" href="#__codelineno-37-20"></a>EDIFFG = -0.02  ! 正常收敛
+<a id="__codelineno-37-21" name="__codelineno-37-21" href="#__codelineno-37-21"></a>
+<a id="__codelineno-37-22" name="__codelineno-37-22" href="#__codelineno-37-22"></a>ISMEAR = 0
+<a id="__codelineno-37-23" name="__codelineno-37-23" href="#__codelineno-37-23"></a>SIGMA = 0.05
+<a id="__codelineno-37-24" name="__codelineno-37-24" href="#__codelineno-37-24"></a>
+<a id="__codelineno-37-25" name="__codelineno-37-25" href="#__codelineno-37-25"></a>cell_factor = 2.0
+</code></pre></div></p>
+<p><strong>应力收敛调整</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>! 放宽应力收敛标准
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>stress_thr = 10.0  ! 从 5.0 放宽到 10.0 kBar
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>! 或增加优化步数
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>NSW = 200
+</code></pre></div></p>
+<hr />
+<h2 id="_9">六、内存与性能问题<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 内存不足错误<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<p><strong>错误信息</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>forrtl: severe (174): cannot allocate memory
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>MIXING: trouble with
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>REAL space projection
+</code></pre></div></p>
+<p><strong>诊断和解决</strong>：</p>
+<h4 id="_10">方法一：减小实空间网格<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>! 原始设置
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>NGX = 60
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>NGY = 60
+<a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a>NGZ = 60
+<a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a>
+<a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a>! 减小网格
+<a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a>NGX = 45
+<a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a>NGY = 45
+<a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>NGZ = 45
+<a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a>
+<a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a>! 或使用 AUTO
+<a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a>! 删除手动 NGX NGY NGZ，让程序自动设置
+</code></pre></div>
+<h4 id="encut_1">方法二：降低 ENCUT<a class="headerlink" href="#encut_1" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>! 原始
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>ENCUT = 600
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a>
+<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a>! 降低（但要大于 1.3 × ENMAX）
+<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a>ENCUT = 450
+</code></pre></div>
+<h4 id="lplane">方法三：使用 LPLANE<a class="headerlink" href="#lplane" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>LPLANE = .TRUE.  ! 更好的内存分布
+</code></pre></div>
+<h3 id="62">6.2 并行效率优化<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<p><strong>NPAR 和 KPAR 设置指南</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>核数</th>
+<th>NPAR</th>
+<th>KPAR</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>2</td>
+<td>4</td>
+<td>k 点并行</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>4</td>
+<td>平衡</td>
+</tr>
+<tr>
+<td>32</td>
+<td>8</td>
+<td>4</td>
+<td>band 并行</td>
+</tr>
+<tr>
+<td>64</td>
+<td>8</td>
+<td>8</td>
+<td>k 点并行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>性能测试脚本</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="ch">#!/bin/bash</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="c1"># test_scaling.sh - 测试不同并行配置</span>
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="k">for</span><span class="w"> </span>npar<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">8</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span>kpar<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">4</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="k">$((</span><span class="nv">npar</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nv">kpar</span><span class="k">))</span><span class="w"> </span>-le<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a><span class="w">            </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Testing NPAR=</span><span class="nv">$npar</span><span class="s2"> KPAR=</span><span class="nv">$kpar</span><span class="s2">&quot;</span>
+<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a><span class="w">            </span>srun<span class="w"> </span>-n<span class="w"> </span><span class="k">$((</span><span class="nv">npar</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nv">kpar</span><span class="k">))</span><span class="w"> </span>vasp_std<span class="w"> </span><span class="p">&amp;</span>&gt;<span class="w"> </span>/dev/null
+<a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a><span class="w">            </span><span class="c1"># 提取时间</span>
+<a id="__codelineno-43-10" name="__codelineno-43-10" href="#__codelineno-43-10"></a><span class="w">        </span><span class="k">fi</span>
+<a id="__codelineno-43-11" name="__codelineno-43-11" href="#__codelineno-43-11"></a><span class="w">    </span><span class="k">done</span>
+<a id="__codelineno-43-12" name="__codelineno-43-12" href="#__codelineno-43-12"></a><span class="k">done</span>
+</code></pre></div></p>
+<hr />
+<h2 id="_11">七、特殊体系错误<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 磁性体系问题<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<p><strong>磁性计算要点</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>SYSTEM = Fe_magnetic
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>ENCUT = 500
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>
+<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>! 磁性设置
+<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>ISPIN = 2        ! 开启自旋极化
+<a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>MAGMOM = 64*2.5  ! 初始磁矩（每个原子）
+<a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>
+<a id="__codelineno-44-8" name="__codelineno-44-8" href="#__codelineno-44-8"></a>! 收敛困难时调整
+<a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a>ISMEAR = -5      ! Blöchl，更精确
+<a id="__codelineno-44-10" name="__codelineno-44-10" href="#__codelineno-44-10"></a>SIGMA = 0.05
+<a id="__codelineno-44-11" name="__codelineno-44-11" href="#__codelineno-44-11"></a>
+<a id="__codelineno-44-12" name="__codelineno-44-12" href="#__codelineno-44-12"></a>! 检查磁矩收敛
+<a id="__codelineno-44-13" name="__codelineno-44-13" href="#__codelineno-44-13"></a>grep -A5 &quot;magnetization (x)&quot; OUTCAR
+</code></pre></div></p>
+<p><strong>反铁磁设置</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>! 例如 FeO 反铁磁
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>MAGMOM = 2*2.5 -2*2.5 0 0 ...
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a>! 或使用具体坐标
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>MAGMOM = 0 0 0  0 0 2.5  0 0 -2.5  ...
+</code></pre></div></p>
+<h3 id="72">7.2 表面计算偶极问题<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<p><strong>偶极校正</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>SYSTEM = TiO2_surface
+<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>ENCUT = 500
+<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>
+<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>! 偶极校正
+<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>LDIPOL = .TRUE.  ! 开启偶极校正
+<a id="__codelineno-46-6" name="__codelineno-46-6" href="#__codelineno-46-6"></a>IDIPOL = 3       ! z 方向
+<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a>
+<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>! 如果表面不对称
+<a id="__codelineno-46-9" name="__codelineno-46-9" href="#__codelineno-46-9"></a>! LDIPOL 必须开启
+</code></pre></div></p>
+<h3 id="73">7.3 分子动力学错误<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
+<p><strong>分子动力学参数</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>SYSTEM = AIMD
+<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>ENCUT = 400
+<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>
+<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>IBRION = 0      ! 分子动力学
+<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>NSW = 10000     ! 时间步数
+<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a>SMASS = -1      ! NVE  ensemble
+<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a>! SMASS = 1     ! NVT  with Nosé
+<a id="__codelineno-47-8" name="__codelineno-47-8" href="#__codelineno-47-8"></a>! SMASS = 2     ! NPT with Nosé-Parrinello-Rahman
+<a id="__codelineno-47-9" name="__codelineno-47-9" href="#__codelineno-47-9"></a>
+<a id="__codelineno-47-10" name="__codelineno-47-10" href="#__codelineno-47-10"></a>ISMEAR = 0      ! 半导体用小 smearing
+<a id="__codelineno-47-11" name="__codelineno-47-11" href="#__codelineno-47-11"></a>SIGMA = 0.05
+<a id="__codelineno-47-12" name="__codelineno-47-12" href="#__codelineno-47-12"></a>
+<a id="__codelineno-47-13" name="__codelineno-47-13" href="#__codelineno-47-13"></a>! 时间步（fs）
+<a id="__codelineno-47-14" name="__codelineno-47-14" href="#__codelineno-47-14"></a>POTIM = 1.0     ! 典型值
+</code></pre></div></p>
+<hr />
+<h2 id="_12">八、错误信息速查表<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<h3 id="81-scf">8.1 SCF 相关错误<a class="headerlink" href="#81-scf" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>错误信息</th>
+<th>问题</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"SCF not converge"</td>
+<td>电子步不收敛</td>
+<td>调整 ISMEAR, SIGMA, EDIFF</td>
+</tr>
+<tr>
+<td>"EDWAV: trouble"</td>
+<td>波函数求解失败</td>
+<td>增加 ENCUT, 减少 k 点</td>
+</tr>
+<tr>
+<td>"Rhosyg: invalid"</td>
+<td>电荷密度问题</td>
+<td>重新 SCF, 检查 CHGCAR</td>
+</tr>
+<tr>
+<td>"WARNING: big charge"</td>
+<td>电荷密度异常</td>
+<td>检查 ICHARG, 结构</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82">8.2 结构优化错误<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>错误信息</th>
+<th>问题</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"IBIRION=5 not support"</td>
+<td>磁性体系不支持</td>
+<td>改用 IBRION=2</td>
+</tr>
+<tr>
+<td>"SYMTET: symmetry"</td>
+<td>对称性问题</td>
+<td>关闭 ISYM=0</td>
+</tr>
+<tr>
+<td>"stress not converge"</td>
+<td>应力不收敛</td>
+<td>放宽 stress_thr</td>
+</tr>
+<tr>
+<td>"NSW too large"</td>
+<td>步数过多</td>
+<td>减少 NSW, 分步优化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-dos">8.3 能带和 DOS 错误<a class="headerlink" href="#83-dos" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>错误信息</th>
+<th>问题</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"ICHARG not support"</td>
+<td>CHGCAR 不存在</td>
+<td>先做 SCF</td>
+</tr>
+<tr>
+<td>"LORBIT not support"</td>
+<td>PROCAR 问题</td>
+<td>检查 POTCAR</td>
+</tr>
+<tr>
+<td>"KPOINTS not suit"</td>
+<td>k 点路径错误</td>
+<td>使用 Line-mode</td>
+</tr>
+<tr>
+<td>"band gap negative"</td>
+<td>可能是金属</td>
+<td>检查体系电子结构</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84">8.4 性能和内存错误<a class="headerlink" href="#84" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>错误信息</th>
+<th>问题</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"cannot allocate"</td>
+<td>内存不足</td>
+<td>减小 NGX, 降低 ENCUT</td>
+</tr>
+<tr>
+<td>"MIXING trouble"</td>
+<td>混合失败</td>
+<td>调整 AMIX, BMIX</td>
+</tr>
+<tr>
+<td>"REAL space proj"</td>
+<td>内存问题</td>
+<td>设置 LPLANE=.TRUE.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_13">九、实战案例<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
+<h3 id="cu-scf">案例一：Cu 金属 SCF 不收敛<a class="headerlink" href="#cu-scf" title="Permanent link">&para;</a></h3>
+<p><strong>问题描述</strong>：
+Cu 金属结构优化，SCF 始终不收敛，能量在几个值之间振荡。</p>
+<p><strong>诊断过程</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="c1"># 查看 OUTCAR</span>
+<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a>tail<span class="w"> </span>-100<span class="w"> </span>OUTCAR<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;(DAV|energy|accuracy)&quot;</span>
+<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>
+<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a><span class="c1"># 发现：能量在 -0.12345E+05 和 -0.12346E+05 之间振荡</span>
+</code></pre></div></p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a># 调整 INCAR
+<a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>SYSTEM = Cu_relax
+<a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>ENCUT = 400
+<a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a>
+<a id="__codelineno-49-5" name="__codelineno-49-5" href="#__codelineno-49-5"></a># 金属关键设置
+<a id="__codelineno-49-6" name="__codelineno-49-6" href="#__codelineno-49-6"></a>ISMEAR = 1     ! Methfessel-Paxton
+<a id="__codelineno-49-7" name="__codelineno-49-7" href="#__codelineno-49-7"></a>SIGMA = 0.1    ! 典型金属值
+<a id="__codelineno-49-8" name="__codelineno-49-8" href="#__codelineno-49-8"></a>
+<a id="__codelineno-49-9" name="__codelineno-49-9" href="#__codelineno-49-9"></a># 混合参数优化
+<a id="__codelineno-49-10" name="__codelineno-49-10" href="#__codelineno-49-10"></a>AMIX = 0.2
+<a id="__codelineno-49-11" name="__codelineno-49-11" href="#__codelineno-49-11"></a>BMIX = 0.0001
+<a id="__codelineno-49-12" name="__codelineno-49-12" href="#__codelineno-49-12"></a>
+<a id="__codelineno-49-13" name="__codelineno-49-13" href="#__codelineno-49-13"></a># 电子收敛
+<a id="__codelineno-49-14" name="__codelineno-49-14" href="#__codelineno-49-14"></a>EDIFF = 1E-6
+<a id="__codelineno-49-15" name="__codelineno-49-15" href="#__codelineno-49-15"></a>NELM = 150
+<a id="__codelineno-49-16" name="__codelineno-49-16" href="#__codelineno-49-16"></a>
+<a id="__codelineno-49-17" name="__codelineno-49-17" href="#__codelineno-49-17"></a># 密集 k 点
+<a id="__codelineno-49-18" name="__codelineno-49-18" href="#__codelineno-49-18"></a>KPOINTS
+<a id="__codelineno-49-19" name="__codelineno-49-19" href="#__codelineno-49-19"></a>0
+<a id="__codelineno-49-20" name="__codelineno-49-20" href="#__codelineno-49-20"></a>Monkhorst-Pack
+<a id="__codelineno-49-21" name="__codelineno-49-21" href="#__codelineno-49-21"></a>15 15 15
+<a id="__codelineno-49-22" name="__codelineno-49-22" href="#__codelineno-49-22"></a>0 0 0
+</code></pre></div></p>
+<p><strong>结果</strong>：SCF 在 20 步内收敛。</p>
+<hr />
+<h3 id="tio2">案例二：TiO2 表面晶格不优化<a class="headerlink" href="#tio2" title="Permanent link">&para;</a></h3>
+<p><strong>问题描述</strong>：
+TiO2 (110) 表面优化，晶格常数完全不变。</p>
+<p><strong>诊断流程</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="c1"># 检查 OUTCAR 中的应力</span>
+<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>grep<span class="w"> </span><span class="s2">&quot;total stress&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>
+<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a><span class="c1"># 检查 LATTICE VECTORS</span>
+<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a>grep<span class="w"> </span><span class="s2">&quot;direct lattice vectors&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-50-6" name="__codelineno-50-6" href="#__codelineno-50-6"></a><span class="c1"># 发现晶格完全没有变化</span>
+</code></pre></div></p>
+<p><strong>诊断</strong>：缺少晶格优化标记。</p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a># INCAR
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>SYSTEM = TiO2_surface
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>ENCUT = 500
+<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a>
+<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>IBRION = 2
+<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>ISIF = 3      ! 优化晶格
+<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a>NSW = 100
+<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>cell_factor = 2.0
+<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>
+<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a>EDIFFG = -0.02
+<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a>stress_thr = 5.0
+<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>
+<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a>ISMEAR = 0
+<a id="__codelineno-51-14" name="__codelineno-51-14" href="#__codelineno-51-14"></a>SIGMA = 0.05
+<a id="__codelineno-51-15" name="__codelineno-51-15" href="#__codelineno-51-15"></a>
+<a id="__codelineno-51-16" name="__codelineno-51-16" href="#__codelineno-51-16"></a># STRU 文件中添加 m 1 1 1 标记
+</code></pre></div></p>
+<p><strong>结果</strong>：晶格正常优化，c/a 比从 1.0 变为 1.08。</p>
+<hr />
+<h3 id="si">案例三：Si 能带带隙为负<a class="headerlink" href="#si" title="Permanent link">&para;</a></h3>
+<p><strong>问题描述</strong>：
+Si 能带计算，带隙显示为 -0.3 eV。</p>
+<p><strong>诊断过程</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="c1"># 检查 ICHARG</span>
+<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>grep<span class="w"> </span><span class="s2">&quot;ICHARG&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a><span class="c1"># 发现：ICHARG = 2（自洽），不是 11（非自洽）</span>
+<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a>
+<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a><span class="c1"># 检查 KPOINTS</span>
+<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a><span class="c1"># 发现使用了 Monkhorst-Pack，不是 Line-mode</span>
+</code></pre></div></p>
+<p><strong>解决方案</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a># 重新做能带计算
+<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a># Step 1: SCF
+<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a>INCAR1:
+<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>  ICHARG = 2
+<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>  EDIFF = 1E-6
+<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>  LCHARG = .TRUE.
+<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>  LWAVE = .TRUE.
+<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>
+<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a># Step 2: 能带
+<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>INCAR2:
+<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a>  ICHARG = 11
+<a id="__codelineno-53-12" name="__codelineno-53-12" href="#__codelineno-53-12"></a>  LORBIT = 11
+<a id="__codelineno-53-13" name="__codelineno-53-13" href="#__codelineno-53-13"></a>
+<a id="__codelineno-53-14" name="__codelineno-53-14" href="#__codelineno-53-14"></a># KPOINTS2: Line-mode
+<a id="__codelineno-53-15" name="__codelineno-53-15" href="#__codelineno-53-15"></a>KPOINTS
+<a id="__codelineno-53-16" name="__codelineno-53-16" href="#__codelineno-53-16"></a>80
+<a id="__codelineno-53-17" name="__codelineno-53-17" href="#__codelineno-53-17"></a>Line-mode
+<a id="__codelineno-53-18" name="__codelineno-53-18" href="#__codelineno-53-18"></a>reciprocal
+<a id="__codelineno-53-19" name="__codelineno-53-19" href="#__codelineno-53-19"></a>0.0  0.0  0.0  ! Γ
+<a id="__codelineno-53-20" name="__codelineno-53-20" href="#__codelineno-53-20"></a>0.5  0.0  0.5  ! X
+<a id="__codelineno-53-21" name="__codelineno-53-21" href="#__codelineno-53-21"></a>...
+</code></pre></div></p>
+<p><strong>结果</strong>：带隙 0.7 eV，与 PBE 理论值一致。</p>
+<hr />
+<h2 id="_14">十、最佳实践清单<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h2>
+<h3 id="101">10.1 计算前检查清单<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] POSCAR 结构合理（原子坐标、晶格常数）</li>
+<li>[ ] POTCAR 完整（所有元素）</li>
+<li>[ ] ENCUT &gt;= 1.3 × max(ENMAX)</li>
+<li>[ ] KPOINTS 收敛测试完成</li>
+<li>[ ] ISMEAR 和 SIGMA 适合体系类型</li>
+</ul>
+<h3 id="102">10.2 计算中监控清单<a class="headerlink" href="#102" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] SCF 收敛性（能量波动 &lt; 收敛标准）</li>
+<li>[ ] 力和应力变化趋势</li>
+<li>[ ] 电子步数（不应接近 NELM）</li>
+<li>[ ] 内存使用情况</li>
+</ul>
+<h3 id="103">10.3 计算后验证清单<a class="headerlink" href="#103" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 检查 CONTCAR/POSCAR 合理性</li>
+<li>[ ] 验证物理量（带隙、磁矩等）符合预期</li>
+<li>[ ] 对比文献或实验值</li>
+<li>[ ] 检查警告信息</li>
+</ul>
+<hr />
+<h2 id="_15">总结<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h2>
+<p>本课程系统介绍了 VASP 计算中的常见错误和解决方案。核心要点：</p>
+<ol>
+<li><strong>系统性思维</strong>：遵循"读懂→分类→解决→验证"的流程</li>
+<li><strong>参数理解</strong>：深入理解每个参数的含义和适用范围</li>
+<li><strong>分步策略</strong>：复杂问题分解为多个简单步骤</li>
+<li><strong>记录经验</strong>：建立个人错误案例库</li>
+</ol>
+<p>通过 50+ 个真实案例的学习，你现在已经具备处理 VASP 各种错误的能力。遇到问题时，保持冷静，按部就班地排查，相信你一定能找到解决方案！</p>
+<hr />
+<p><strong>文档版本</strong>: v1.0
+<strong>创建日期</strong>: 2026-05-06
+<strong>状态</strong>: ✅ 完成</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/example/dft-tutorial" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

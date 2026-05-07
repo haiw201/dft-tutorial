@@ -1,0 +1,3695 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从零开始学习密度泛函理论 (DFT) 与 VASP 计算">
+      
+      
+        <meta name="author" content="DFT Tutorial Team">
+      
+      
+        <link rel="canonical" href="https://haiw201.github.io/dft-tutorial/lessons/15_DFT%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/">
+      
+      
+        <link rel="prev" href="../14_%E7%83%AD%E5%AF%BC%E7%8E%87%E8%AE%A1%E7%AE%97/">
+      
+      
+        <link rel="next" href="../16_VASP%E8%AE%A1%E7%AE%97%E9%94%99%E8%AF%AF%E6%8E%92%E6%9F%A5/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第十五课 DFT 实战案例 - DFT 入门教程</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dft" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DFT 入门教程" class="md-header__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DFT 入门教程
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第十五课 DFT 实战案例
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-tabs__link">
+          
+  
+  
+  课程目录
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/incar/" class="md-tabs__link">
+          
+  
+  
+  速查表
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../exercises/01/" class="md-tabs__link">
+          
+  
+  
+  练习题
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DFT 入门教程" class="md-nav__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DFT 入门教程
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程目录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    课程目录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 什么是 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_DFT%20%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 DFT 基本原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_DFT%20%E8%AE%A1%E7%AE%97%E6%B5%81%E7%A8%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 DFT 计算流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_%E7%AC%AC%E4%B8%80%E4%B8%AA%20VASP%20%E8%AE%A1%E7%AE%97%E5%AE%9E%E6%88%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 第一个 VASP 计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E7%BB%93%E6%9E%84%E4%BC%98%E5%8C%96%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 结构优化计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E8%83%BD%E5%B8%A6%E7%BB%93%E6%9E%84%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 能带结构计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E6%80%81%E5%AF%86%E5%BA%A6%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 态密度计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_%E5%85%89%E5%AD%A6%E6%80%A7%E8%B4%A8%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 光学性质计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_%E7%A3%81%E6%80%A7%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 磁性计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_%E8%A1%A8%E9%9D%A2%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 表面计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_%E7%BC%BA%E9%99%B7%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 缺陷计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_%E5%88%86%E5%AD%90%E5%8A%A8%E5%8A%9B%E5%AD%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 分子动力学
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13_%E5%A3%B0%E5%AD%90%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 声子计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14_%E7%83%AD%E5%AF%BC%E7%8E%87%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 热导率计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 DFT 实战案例
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 DFT 实战案例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概述
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、概述">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 本课目标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 四个案例概览
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、案例一：Cu 金属结构优化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、案例一：Cu 金属结构优化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 输入文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 关键参数说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 结果分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 态密度计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#si" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、案例二：Si 半导体能带计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、案例二：Si 半导体能带计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Step 1: 结构优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Step 2: 自洽计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-step-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Step 3: 能带计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-step-4-dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Step 4: DOS 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 结果分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 精度对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tio2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、案例三：TiO2 表面计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、案例三：TiO2 表面计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Step 1: 体相优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Step 2: 表面模型构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-step-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Step 3: 表面优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-step-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Step 4: 表面能计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-step-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Step 5: 电子性质
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bi2te3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、案例四：Bi2Te3 热电材料分析
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、案例四：Bi2Te3 热电材料分析">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-zt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 热电优值 ZT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Step 1: 结构优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Step 2: 电子结构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-step-3-boltztrap2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Step 3: BoltzTraP2 输运计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#57-step-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Step 4: 输运性质分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#58-step-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Step 5: 热导率
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#59-step-6-zt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.9 Step 6: ZT 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、综合对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、综合对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 四个案例对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 共同要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dft_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、DFT 计算规范
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、DFT 计算规范">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 计算前准备
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 计算中监控
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 计算后验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 本课要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 下一步学习
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16_VASP%E8%AE%A1%E7%AE%97%E9%94%99%E8%AF%AF%E6%8E%92%E6%9F%A5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 VASP 错误排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17_%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97%E4%B8%8E%E9%9B%86%E7%BE%A4%E4%BD%BF%E7%94%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 高性能计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18_%E9%AB%98%E9%80%9A%E9%87%8F%E8%AE%A1%E7%AE%97%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 高通量计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19_%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E4%B8%8EDFT%E7%BB%93%E5%90%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 机器学习与 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20_%E8%AF%BE%E7%A8%8B%E6%80%BB%E7%BB%93%E4%B8%8E%E5%B1%95%E6%9C%9B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 课程总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    速查表
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    速查表
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/incar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP INCAR 参数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP 错误代码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux 命令
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    练习题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    练习题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/15/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概述
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、概述">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 本课目标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 四个案例概览
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、案例一：Cu 金属结构优化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、案例一：Cu 金属结构优化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 输入文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 关键参数说明
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 结果分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 态密度计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#si" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、案例二：Si 半导体能带计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、案例二：Si 半导体能带计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Step 1: 结构优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Step 2: 自洽计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-step-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Step 3: 能带计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-step-4-dos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Step 4: DOS 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 结果分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 精度对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tio2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、案例三：TiO2 表面计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、案例三：TiO2 表面计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Step 1: 体相优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Step 2: 表面模型构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-step-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Step 3: 表面优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-step-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Step 4: 表面能计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-step-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Step 5: 电子性质
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bi2te3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、案例四：Bi2Te3 热电材料分析
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、案例四：Bi2Te3 热电材料分析">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 研究背景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-zt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 热电优值 ZT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-step-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Step 1: 结构优化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-step-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Step 2: 电子结构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-step-3-boltztrap2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Step 3: BoltzTraP2 输运计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#57-step-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Step 4: 输运性质分析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#58-step-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Step 5: 热导率
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#59-step-6-zt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.9 Step 6: ZT 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、综合对比
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、综合对比">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 四个案例对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 共同要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dft_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、DFT 计算规范
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、DFT 计算规范">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 计算前准备
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 计算中监控
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 计算后验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 本课要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 下一步学习
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="dft">DFT计算实战案例分析完整教程<a class="headerlink" href="#dft" title="Permanent link">&para;</a></h1>
+<p><strong>版本</strong>: v1.0
+<strong>更新日期</strong>: 2026-05-06</p>
+<hr />
+<h2 id="_1">一、概述<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 本课目标<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>本课通过四个完整的实战案例，综合运用前十四课所学的 DFT 理论知识和技术方法，帮助读者建立系统的 DFT 科研能力。</p>
+<h3 id="12">1.2 四个案例概览<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>材料</th>
+<th>类型</th>
+<th>核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>案例一</td>
+<td>Cu</td>
+<td>金属</td>
+<td>结构优化与态密度</td>
+</tr>
+<tr>
+<td>案例二</td>
+<td>Si</td>
+<td>半导体</td>
+<td>能带结构计算</td>
+</tr>
+<tr>
+<td>案例三</td>
+<td>TiO2</td>
+<td>氧化物</td>
+<td>表面计算</td>
+</tr>
+<tr>
+<td>案例四</td>
+<td>Bi2Te3</td>
+<td>热电材料</td>
+<td>热电性质综合分析</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="cu">二、案例一：Cu 金属结构优化<a class="headerlink" href="#cu" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 研究背景<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p><strong>Cu（铜）</strong> 是最典型的金属材料，具有以下特点：
+- 面心立方（FCC）结构
+- 良好的导电性和导热性
+- 实验晶格常数：a = 3.615 Å
+- 常作为金属计算的 benchmark</p>
+<h3 id="22">2.2 计算流程<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>结构优化 → 态密度计算 → 结果分析
+</code></pre></div>
+<h3 id="23">2.3 输入文件<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<p><strong>POSCAR（Cu FCC 结构）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Cu
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>3.6
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>0.0 0.5 0.5
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>0.5 0.0 0.5
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>0.5 0.5 0.0
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Cu
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>1
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Direct
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>0.0 0.0 0.0
+</code></pre></div></p>
+<p><strong>INCAR（结构优化）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>SYSTEM = Cu_relax
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ENCUT = 400
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ENCUTGWS = 0
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>EDIFF = 1E-5
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>EDIFFG = -0.01
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>IBRION = 2
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>ISIF = 3
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>NSW = 100
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>ISMEAR = 1
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>SIGMA = 0.1
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>LREAL = .FALSE.
+</code></pre></div></p>
+<p><strong>KPOINTS</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Monkhorst-Pack
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>11 11 11
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>0
+</code></pre></div></p>
+<h3 id="24">2.4 关键参数说明<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISMEAR</td>
+<td>1</td>
+<td>Methfessel-Paxton 方法（金属必需）</td>
+</tr>
+<tr>
+<td>SIGMA</td>
+<td>0.1</td>
+<td>展宽值</td>
+</tr>
+<tr>
+<td>ISIF</td>
+<td>3</td>
+<td>优化离子位置和晶胞形状</td>
+</tr>
+<tr>
+<td>IBRION</td>
+<td>2</td>
+<td>共轭梯度算法</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25">2.5 结果分析<a class="headerlink" href="#25" title="Permanent link">&para;</a></h3>
+<p><strong>收敛判断</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 查看 forces</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>grep<span class="w"> </span><span class="s2">&quot;FORCE on&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 查看能量变化</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>grep<span class="w"> </span><span class="s2">&quot;energy&quot;</span><span class="w"> </span>OUTCAR
+</code></pre></div></p>
+<p><strong>优化结果</strong>：
+- 计算晶格常数：a ≈ 3.63 Å
+- 与实验值误差：&lt; 1%
+- 收敛时间：~30 分钟</p>
+<h3 id="26">2.6 态密度计算<a class="headerlink" href="#26" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（态密度）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>SYSTEM = Cu_dos
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ENCUT = 400
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ISMEAR = -5
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>LORBIT = 11
+</code></pre></div></p>
+<p><strong>态密度特征</strong>：
+- d 带宽度：~7 eV
+- d 带中心：~-3 eV
+- s-d 杂化明显
+- Fermi 能级附近有态</p>
+<hr />
+<h2 id="si">三、案例二：Si 半导体能带计算<a class="headerlink" href="#si" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 研究背景<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p><strong>Si（硅）</strong> 是最重要的半导体材料：
+- 金刚石结构
+- 间接带隙半导体
+- 实验带隙：1.12 eV
+- DFT 常用 benchmark 材料</p>
+<h3 id="32">3.2 计算流程<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>结构优化 → 自洽计算 → 能带计算 → DOS 计算 → 结果分析
+</code></pre></div>
+<h3 id="33-step-1">3.3 Step 1: 结构优化<a class="headerlink" href="#33-step-1" title="Permanent link">&para;</a></h3>
+<p><strong>POSCAR（Si 金刚石结构）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Si
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>1.0
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>0.0 2.715 2.715
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>2.715 0.0 2.715
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>2.715 2.715 0.0
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Si
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>2
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Direct
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>0.0 0.0 0.0
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>0.25 0.25 0.25
+</code></pre></div></p>
+<p><strong>INCAR（优化）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>SYSTEM = Si_relax
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ENCUT = 400
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>IBRION = 2
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ISIF = 3
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>EDIFFG = -0.01
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>ISMEAR = 0
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>SIGMA = 0.05
+</code></pre></div></p>
+<h3 id="34-step-2">3.4 Step 2: 自洽计算<a class="headerlink" href="#34-step-2" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（SCF）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>SYSTEM = Si_scf
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ENCUT = 400
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>ISMEAR = 0
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>SIGMA = 0.05
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>EDIFF = 1E-8
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>ICHARG = 2
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>LREAL = .FALSE.
+</code></pre></div></p>
+<p><strong>注意</strong>：
+- ICHARG = 2：从初始电荷密度开始自洽
+- EDIFF = 1E-8：高精度收敛标准</p>
+<h3 id="35-step-3">3.5 Step 3: 能带计算<a class="headerlink" href="#35-step-3" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（能带）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>SYSTEM = Si_band
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ENCUT = 400
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>ISMEAR = 0
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>SIGMA = 0.05
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>EDIFF = 1E-8
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>ICHARG = 11
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>LORBIT = 11
+</code></pre></div></p>
+<p><strong>ICHARG = 11 的含义</strong>：
+- 读取自洽电荷密度
+- 非自洽计算
+- 用于能带、介电函数等</p>
+<p><strong>KPOINTS（高对称性路径）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>K-Path
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>30
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>reci
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>0.0  0.0  0.0  ! Γ
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>0.5  0.0  0.5  ! X
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>0.5  0.5  0.5  ! L
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>0.5  0.25 0.75 ! W
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>0.5  0.0  0.5  ! X
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>0.0  0.0  0.0  ! Γ
+</code></pre></div></p>
+<h3 id="36-step-4-dos">3.6 Step 4: DOS 计算<a class="headerlink" href="#36-step-4-dos" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（DOS）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>SYSTEM = Si_dos
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ENCUT = 400
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>ISMEAR = 0
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>SIGMA = 0.05
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>EDIFF = 1E-8
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>ICHARG = 11
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>LORBIT = 11
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>NEDOS = 2001
+</code></pre></div></p>
+<h3 id="37">3.7 结果分析<a class="headerlink" href="#37" title="Permanent link">&para;</a></h3>
+<p><strong>能带图分析</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># 使用 VASPKIT</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">21</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">211</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># 或使用 p4v</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>p4v<span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div></p>
+<p><strong>Si 能带特征</strong>：
+- 价带顶（VBM）：Γ 点
+- 导带底（CBM）：Γ 点附近
+- Si 是间接带隙半导体
+- PBE 带隙：~0.7 eV（低估）</p>
+<p><strong>态密度分析</strong>：
+- 价带：主要是 Si 3p 轨道
+- 导带：主要是 Si 3s, 3p 反键轨道
+- 带隙：~0.7 eV</p>
+<h3 id="38">3.8 精度对比<a class="headerlink" href="#38" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>带隙 (eV)</th>
+<th>误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实验</td>
+<td>1.12</td>
+<td>-</td>
+</tr>
+<tr>
+<td>PBE</td>
+<td>0.70</td>
+<td>-37%</td>
+</tr>
+<tr>
+<td>PBEsol</td>
+<td>0.65</td>
+<td>-42%</td>
+</tr>
+<tr>
+<td>HSE06</td>
+<td>1.12</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>GW</td>
+<td>1.30</td>
+<td>+16%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>HSE06 计算设置</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>SYSTEM = Si_hse06
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>ENCUT = 400
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>ISMEAR = 0
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>SIGMA = 0.05
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>EDIFF = 1E-7
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>LHFCALC = .TRUE.
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>HFSCREEN = 0.2
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>AEXX = 0.25
+</code></pre></div></p>
+<hr />
+<h2 id="tio2">四、案例三：TiO2 表面计算<a class="headerlink" href="#tio2" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 研究背景<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p><strong>TiO2（二氧化钛）</strong> 是重要的光催化材料：
+- 金红石结构
+- (110) 面是最低能量表面
+- 广泛用于光催化、太阳能电池
+- 表面结构对性质影响大</p>
+<h3 id="42">4.2 计算流程<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>体相优化 → 表面模型构建 → 表面优化 → 表面能计算 → 电子性质
+</code></pre></div>
+<h3 id="43-step-1">4.3 Step 1: 体相优化<a class="headerlink" href="#43-step-1" title="Permanent link">&para;</a></h3>
+<p><strong>POSCAR（TiO2 金红石）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>TiO2
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>4.59 0.0 0.0
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>0.0 4.59 0.0
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>0.0 0.0 2.95
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>Ti O
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>2 4
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>Direct
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>0.0 0.0 0.0
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>0.5 0.5 0.5
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>0.3 0.3 0.0
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>0.7 0.7 0.0
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>0.2 0.8 0.5
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>0.8 0.2 0.5
+</code></pre></div></p>
+<p><strong>INCAR（体相优化）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>SYSTEM = TiO2_bulk
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>ENCUT = 500
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>IBRION = 2
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>ISIF = 3
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>EDIFFG = -0.01
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>ISMEAR = 0
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>SIGMA = 0.05
+</code></pre></div></p>
+<h3 id="44-step-2">4.4 Step 2: 表面模型构建<a class="headerlink" href="#44-step-2" title="Permanent link">&para;</a></h3>
+<p><strong>使用 VASPKIT</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># 创建 (110) 表面</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">102</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">111</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># 选择表面和层数</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># 表面：110</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># 层数：5</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># 真空：15</span>
+</code></pre></div></p>
+<p><strong>表面模型</strong>：
+- 厚度：5 层 TiO2
+- 真空层：15 Å
+- 底部原子固定
+- 表面面积：~21 Å²</p>
+<h3 id="45-step-3">4.5 Step 3: 表面优化<a class="headerlink" href="#45-step-3" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（表面优化）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>SYSTEM = TiO2_110_surface
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ENCUT = 500
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>IBRION = 2
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>ISIF = 3
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>EDIFFG = -0.02
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>ISMEAR = 0
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>SIGMA = 0.05
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>LDIPOL = .TRUE.
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>IDIPOL = 3
+</code></pre></div></p>
+<p><strong>关键参数</strong>：
+- LDIPOL = .TRUE.：考虑偶极校正
+- IDIPOL = 3：z 方向偶极校正
+- EDIFFG = -0.02：相对宽松（表面弛豫较小）</p>
+<h3 id="46-step-4">4.6 Step 4: 表面能计算<a class="headerlink" href="#46-step-4" title="Permanent link">&para;</a></h3>
+<p><strong>表面能公式</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>E_surface = (E_slab - N × E_bulk) / (2 × A)
+</code></pre></div></p>
+<p><strong>其中</strong>：
+- E_slab：slab 总能量
+- N：原子数
+- E_bulk：体相每个原子能量
+- A：表面面积
+- 因子 2：两个表面</p>
+<p><strong>计算步骤</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># 1. 计算体相每个原子能量</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="n">E_bulk</span> <span class="o">=</span> <span class="n">E_bulk_total</span> <span class="o">/</span> <span class="n">atoms_per_cell</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># 2. 计算表面能</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="n">E_surface</span> <span class="o">=</span> <span class="p">(</span><span class="n">E_slab</span> <span class="o">-</span> <span class="n">N</span> <span class="o">*</span> <span class="n">E_bulk</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">A</span><span class="p">)</span>
+</code></pre></div></p>
+<p><strong>结果</strong>：
+- TiO2 (110) 表面能：~0.5 J/m²
+- 实验值：~0.45 J/m²
+- 误差：&lt; 10%</p>
+<h3 id="47-step-5">4.7 Step 5: 电子性质<a class="headerlink" href="#47-step-5" title="Permanent link">&para;</a></h3>
+<p><strong>态密度分析</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a># 在表面优化 INCAR 后添加
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>ICHARG = 11
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>LORBIT = 11
+</code></pre></div></p>
+<p><strong>表面态特征</strong>：
+- Ti 3d 轨道在表面处
+- 可能在带隙中出现表面态
+- 影响光催化活性</p>
+<p><strong>逸出功计算</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">21</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">226</span>
+</code></pre></div></p>
+<hr />
+<h2 id="bi2te3">五、案例四：Bi2Te3 热电材料分析<a class="headerlink" href="#bi2te3" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 研究背景<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p><strong>Bi2Te3</strong> 是经典热电材料：
+- 热电优值 ZT ≈ 1（块体）
+- 用于温差发电和制冷
+- 研究热点：提高 ZT</p>
+<p><strong>热电三要素</strong>：
+- Seebeck 系数（S）
+- 电导率（σ）
+- 热导率（κ）</p>
+<h3 id="52-zt">5.2 热电优值 ZT<a class="headerlink" href="#52-zt" title="Permanent link">&para;</a></h3>
+<p><strong>定义</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>ZT = (S²σT) / κ = (PF × T) / κ
+</code></pre></div></p>
+<p><strong>其中</strong>：
+- S：Seebeck 系数 (μV/K)
+- σ：电导率 (S/m)
+- T：温度 (K)
+- κ：热导率 (W/m·K)
+- PF = S²σ：功率因子</p>
+<h3 id="53">5.3 计算流程<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>结构优化 → 电子结构 → BoltzTraP → 声子计算 → ZT 评估
+</code></pre></div>
+<h3 id="54-step-1">5.4 Step 1: 结构优化<a class="headerlink" href="#54-step-1" title="Permanent link">&para;</a></h3>
+<p><strong>POSCAR（Bi2Te3）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Bi2Te3
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>1.0
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>4.38 0.0 0.0
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>0.0 4.38 0.0
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>0.0 0.0 30.4
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>Bi Te
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>2 3
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>Direct
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>0.0 0.0 0.0
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>0.5 0.5 0.5
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>0.0 0.0 0.2
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>0.0 0.5 0.3
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>0.5 0.0 0.4
+<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>0.5 0.5 0.6
+<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>0.0 0.0 0.8
+</code></pre></div></p>
+<p><strong>INCAR（优化）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>SYSTEM = Bi2Te3_relax
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>ENCUT = 400
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>IBRION = 2
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>ISIF = 3
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>EDIFFG = -0.01
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a>ISMEAR = 0
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>SIGMA = 0.05
+</code></pre></div></p>
+<h3 id="55-step-2">5.5 Step 2: 电子结构<a class="headerlink" href="#55-step-2" title="Permanent link">&para;</a></h3>
+<p><strong>INCAR（自洽）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>SYSTEM = Bi2Te3_scf
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>ENCUT = 400
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>ISMEAR = -5
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>EDIFF = 1E-8
+</code></pre></div></p>
+<p><strong>INCAR（能带）</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>SYSTEM = Bi2Te3_band
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>ENCUT = 400
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>ISMEAR = -5
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>EDIFF = 1E-8
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>ICHARG = 11
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>LORBIT = 11
+</code></pre></div></p>
+<h3 id="56-step-3-boltztrap2">5.6 Step 3: BoltzTraP2 输运计算<a class="headerlink" href="#56-step-3-boltztrap2" title="Permanent link">&para;</a></h3>
+<p><strong>准备文件</strong>：
+1. 保证vaspkit输运支持（编译时开启）
+2. 准备fort.1（结构文件）</p>
+<p><strong>运行 BoltzTraP2</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># 生成输运数据</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>vaspkit<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">23</span>
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># 或使用 boltztrap2</span>
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>btp2<span class="w"> </span>-f<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">6</span>
+</code></pre></div></p>
+<p><strong>输出文件</strong>：
+- trace.gmu：能量依赖的输运系数
+- results.pt：积分后的输运性质</p>
+<h3 id="57-step-4">5.7 Step 4: 输运性质分析<a class="headerlink" href="#57-step-4" title="Permanent link">&para;</a></h3>
+<p><strong>Seebeck 系数</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="c1"># 从 results.pt 读取</span>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s1">&#39;results.pt&#39;</span><span class="p">)</span>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="n">T</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>      <span class="c1"># 温度</span>
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="n">S</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>      <span class="c1"># Seebeck 系数 (μV/K)</span>
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a><span class="n">sigma</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>  <span class="c1"># 电导率 (S/m)</span>
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a><span class="n">kappa</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span>  <span class="c1"># 电子热导率 (W/mK)</span>
+<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a><span class="n">PF</span> <span class="o">=</span> <span class="n">S</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">sigma</span>  <span class="c1"># 功率因子</span>
+</code></pre></div></p>
+<p><strong>Bi2Te3 典型值（300K）</strong>：
+- S ≈ 220 μV/K
+- σ ≈ 1000 S/cm
+- PF ≈ 50 μW/cmK²</p>
+<h3 id="58-step-5">5.8 Step 5: 热导率<a class="headerlink" href="#58-step-5" title="Permanent link">&para;</a></h3>
+<p><strong>电子热导率</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1"># Wiedemann-Franz 关系</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="n">L</span> <span class="o">=</span> <span class="mf">2.44e-8</span>  <span class="c1"># 洛伦兹数</span>
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="n">kappa_e</span> <span class="o">=</span> <span class="n">L</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">T</span>
+</code></pre></div></p>
+<p><strong>晶格热导率</strong>：
+- 需要声子计算（见第十三、十四课）
+- Bi2Te3 的 κ_L ≈ 1.8 W/m·K</p>
+<h3 id="59-step-6-zt">5.9 Step 6: ZT 计算<a class="headerlink" href="#59-step-6-zt" title="Permanent link">&para;</a></h3>
+<p><strong>计算 ZT</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># 总热导率</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="n">kappa_total</span> <span class="o">=</span> <span class="n">kappa_e</span> <span class="o">+</span> <span class="n">kappa_L</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="c1"># 热电优值</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="n">ZT</span> <span class="o">=</span> <span class="p">(</span><span class="n">PF</span> <span class="o">*</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">kappa_total</span><span class="p">)</span>  <span class="c1"># 假设单位已转换</span>
+</code></pre></div></p>
+<p><strong>Bi2Te3 性能</strong>：
+| 温度 | PF (μW/cmK²) | κ (W/mK) | ZT |
+|------|-------------|----------|-----|
+| 300K | 50 | 3.3 | ~1.0 |
+| 500K | 45 | 2.5 | ~1.3 |</p>
+<hr />
+<h2 id="_2">六、综合对比<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 四个案例对比<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>材料</th>
+<th>结构</th>
+<th>计算类型</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一</td>
+<td>Cu</td>
+<td>FCC</td>
+<td>金属优化</td>
+<td>ISMEAR=1</td>
+</tr>
+<tr>
+<td>二</td>
+<td>Si</td>
+<td>金刚石</td>
+<td>半导体能带</td>
+<td>ICHARG=11</td>
+</tr>
+<tr>
+<td>三</td>
+<td>TiO2</td>
+<td>金红石</td>
+<td>表面计算</td>
+<td>LDIPOL</td>
+</tr>
+<tr>
+<td>四</td>
+<td>Bi2Te3</td>
+<td>六方</td>
+<td>热电分析</td>
+<td>BoltzTraP</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62">6.2 共同要点<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<p><strong>1. 结构优化是基础</strong>
+- 任何计算前先优化结构
+- 验证结构合理性
+- 记录优化参数</p>
+<p><strong>2. 参数设置要合理</strong>
+- 金属：ISMEAR=1 或 2
+- 半导体：ISMEAR=0 或 -5
+- 表面：偶极校正</p>
+<p><strong>3. 收敛性必须检查</strong>
+- 能量收敛
+- 力收敛
+- k 点收敛</p>
+<p><strong>4. 结果需要验证</strong>
+- 与实验对比
+- 与文献对比
+- 误差分析</p>
+<hr />
+<h2 id="dft_1">七、DFT 计算规范<a class="headerlink" href="#dft_1" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 计算前准备<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<p><strong>1. 明确研究目标</strong>
+- 确定研究问题
+- 选择计算方法
+- 规划计算流程</p>
+<p><strong>2. 选择泛函</strong>
+| 类型 | 适用 | 精度 | 速度 |
+|------|------|------|------|
+| PBE | 通用 | 中 | 快 |
+| PBEsol | 固体 | 中+ | 快 |
+| HSE06 | 带隙 | 高 | 慢 |
+| SCAN | 强关联 | 高 | 中 |</p>
+<p><strong>3. 确定参数</strong>
+- ENCUT：通常是 POTCAR 中最大值 1.3-1.5 倍
+- k 点： Monkhorst-Pack，足够密
+- 收敛标准：EDIFF, EDIFFG</p>
+<h3 id="72">7.2 计算中监控<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<p><strong>监控内容</strong>：
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># 能量变化</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>grep<span class="w"> </span><span class="s2">&quot;energy&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="c1"># 力收敛</span>
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>grep<span class="w"> </span><span class="s2">&quot;FORCE&quot;</span><span class="w"> </span>OUTCAR
+<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>
+<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="c1"># 离子步</span>
+<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>grep<span class="w"> </span><span class="s2">&quot;internal&quot;</span><span class="w"> </span>OUTCAR
+</code></pre></div></p>
+<p><strong>常见问题</strong>：
+- SCF 不收敛：减小 SIGMA，增加 mixing
+- 结构优化震荡：减小 EDIFFG
+- 内存不足：减小 ENCUT，增大 NGZ</p>
+<h3 id="73">7.3 计算后验证<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
+<p><strong>1. 物理量检查</strong>
+- 结构合理性
+- 能量范围
+- 物理趋势</p>
+<p><strong>2. 收敛性检查</strong>
+- 能量收敛
+- 参数收敛（k 点、ENCUT）</p>
+<p><strong>3. 结果对比</strong>
+- 实验值
+- 文献值
+- 其他计算</p>
+<hr />
+<h2 id="_3">八、总结<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 本课要点<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>四个实战案例</strong>：Cu、Si、TiO2、Bi2Te3</li>
+<li><strong>完整计算流程</strong>：从输入到结果分析</li>
+<li><strong>关键参数设置</strong>：针对不同材料</li>
+<li><strong>综合分析方法</strong>：结合多种计算</li>
+</ol>
+<h3 id="82">8.2 下一步学习<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<p><strong>VASP 进阶</strong>：
+- GW 计算（多体效应）
+- BSE 计算（激子）
+- 磁性系统
+- NEB 方法（扩散能垒）</p>
+<p><strong>其他软件</strong>：
+- Quantum ESPRESSO
+- SIESTA
+- CP2K</p>
+<hr />
+<p><strong>文档版本</strong>: v1.0
+<strong>创建日期</strong>: 2026-05-06
+<strong>状态</strong>: ✅ 完成</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/example/dft-tutorial" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

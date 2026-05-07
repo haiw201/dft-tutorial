@@ -1,0 +1,3894 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从零开始学习密度泛函理论 (DFT) 与 VASP 计算">
+      
+      
+        <meta name="author" content="DFT Tutorial Team">
+      
+      
+        <link rel="canonical" href="https://haiw201.github.io/dft-tutorial/lessons/09_%E7%A3%81%E6%80%A7%E8%AE%A1%E7%AE%97/">
+      
+      
+        <link rel="prev" href="../08_%E5%85%89%E5%AD%A6%E6%80%A7%E8%B4%A8%E8%AE%A1%E7%AE%97/">
+      
+      
+        <link rel="next" href="../10_%E8%A1%A8%E9%9D%A2%E8%AE%A1%E7%AE%97/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第九课 磁性计算 - DFT 入门教程</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DFT 入门教程" class="md-header__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DFT 入门教程
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第九课 磁性计算
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-tabs__link">
+          
+  
+  
+  课程目录
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/incar/" class="md-tabs__link">
+          
+  
+  
+  速查表
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../exercises/01/" class="md-tabs__link">
+          
+  
+  
+  练习题
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DFT 入门教程" class="md-nav__button md-logo" aria-label="DFT 入门教程" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DFT 入门教程
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/haiw201/dft-tutorial" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    haiw201/dft-tutorial
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程目录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    课程目录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_%E4%BB%80%E4%B9%88%E6%98%AF%20DFT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 什么是 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_DFT%20%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 DFT 基本原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_DFT%20%E8%AE%A1%E7%AE%97%E6%B5%81%E7%A8%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 DFT 计算流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_%E7%AC%AC%E4%B8%80%E4%B8%AA%20VASP%20%E8%AE%A1%E7%AE%97%E5%AE%9E%E6%88%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 第一个 VASP 计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_%E7%BB%93%E6%9E%84%E4%BC%98%E5%8C%96%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 结构优化计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_%E8%83%BD%E5%B8%A6%E7%BB%93%E6%9E%84%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 能带结构计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_%E6%80%81%E5%AF%86%E5%BA%A6%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 态密度计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_%E5%85%89%E5%AD%A6%E6%80%A7%E8%B4%A8%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 光学性质计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 磁性计算
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 磁性计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 引言
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.1 引言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#911" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.1 为什么学磁性计算？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#912" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.2 本课学习目标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#913" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.3 先修知识回顾
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 磁性理论基础
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.2 磁性理论基础">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#921" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.1 磁性来源
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#922" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.2 磁性分类
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#923" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.3 关键物理量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#924" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.4 交换相互作用
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 自旋极化计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.3 自旋极化计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#931-vasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.1 VASP 计算方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#932" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#933" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.3 输出文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#94-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 INCAR 参数详解
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.4 INCAR 参数详解">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#941-ispin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.1 ISPIN 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#942-magmom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.2 MAGMOM 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#943-lnoncollinear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.3 LNONCOLLINEAR 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#944" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.4 其他相关参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#945-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.5 铁磁计算 INCAR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#946-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.6 反铁磁计算 INCAR
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5 磁矩分析
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.5 磁矩分析">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#951-outcar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.1 从 OUTCAR 提取
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#952-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.2 Python 提取脚本
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#953" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.3 总磁矩计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#954" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.4 原子磁矩分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#96" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6 反铁磁序设置
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.6 反铁磁序设置">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#961-magmom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.1 MAGMOM 设置方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#962" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.2 超胞构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#963" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.3 常见反铁磁结构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#964" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.4 对称性考虑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#97" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7 磁性图绘制
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.7 磁性图绘制">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#971" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.1 磁矩分布图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#972" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.2 自旋密度图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#973" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.3 自旋极化态密度
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#98-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8 实例：Fe 磁性计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.8 实例：Fe 磁性计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#981-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.1 铁磁 Fe 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#982-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.2 反铁磁 Fe 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#983" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.3 结果对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#984" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.4 与实验对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#99" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9 常见问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.9 常见问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#991" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.1 磁矩不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#992" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.2 初始磁矩设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#993" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.3 反铁磁对称性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#994" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.4 计算时间长
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#910" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10 总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.10 总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.1 核心要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.2 关键参数总结
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.3 下节课预告
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#911_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.11 课后练习
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.11 课后练习">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        基础题（必做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考题（选做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实践题（预习）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_%E8%A1%A8%E9%9D%A2%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 表面计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_%E7%BC%BA%E9%99%B7%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 缺陷计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_%E5%88%86%E5%AD%90%E5%8A%A8%E5%8A%9B%E5%AD%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 分子动力学
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13_%E5%A3%B0%E5%AD%90%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 声子计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14_%E7%83%AD%E5%AF%BC%E7%8E%87%E8%AE%A1%E7%AE%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 热导率计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15_DFT%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 DFT 实战案例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16_VASP%E8%AE%A1%E7%AE%97%E9%94%99%E8%AF%AF%E6%8E%92%E6%9F%A5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 VASP 错误排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17_%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97%E4%B8%8E%E9%9B%86%E7%BE%A4%E4%BD%BF%E7%94%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 高性能计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18_%E9%AB%98%E9%80%9A%E9%87%8F%E8%AE%A1%E7%AE%97%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 高通量计算
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19_%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E4%B8%8EDFT%E7%BB%93%E5%90%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 机器学习与 DFT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20_%E8%AF%BE%E7%A8%8B%E6%80%BB%E7%BB%93%E4%B8%8E%E5%B1%95%E6%9C%9B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 课程总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    速查表
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    速查表
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/incar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP INCAR 参数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VASP 错误代码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux 命令
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    练习题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    练习题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十一课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十二课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十三课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十四课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/15/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十五课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/16/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十六课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十七课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/18/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十八课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/19/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第十九课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exercises/20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二十课 练习题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 引言
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.1 引言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#911" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.1 为什么学磁性计算？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#912" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.2 本课学习目标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#913" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1.3 先修知识回顾
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 磁性理论基础
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.2 磁性理论基础">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#921" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.1 磁性来源
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#922" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.2 磁性分类
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#923" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.3 关键物理量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#924" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2.4 交换相互作用
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 自旋极化计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.3 自旋极化计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#931-vasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.1 VASP 计算方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#932" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.2 计算流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#933" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3.3 输出文件
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#94-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 INCAR 参数详解
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.4 INCAR 参数详解">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#941-ispin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.1 ISPIN 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#942-magmom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.2 MAGMOM 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#943-lnoncollinear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.3 LNONCOLLINEAR 参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#944" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.4 其他相关参数
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#945-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.5 铁磁计算 INCAR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#946-incar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4.6 反铁磁计算 INCAR
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5 磁矩分析
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.5 磁矩分析">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#951-outcar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.1 从 OUTCAR 提取
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#952-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.2 Python 提取脚本
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#953" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.3 总磁矩计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#954" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5.4 原子磁矩分解
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#96" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6 反铁磁序设置
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.6 反铁磁序设置">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#961-magmom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.1 MAGMOM 设置方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#962" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.2 超胞构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#963" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.3 常见反铁磁结构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#964" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.6.4 对称性考虑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#97" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7 磁性图绘制
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.7 磁性图绘制">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#971" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.1 磁矩分布图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#972" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.2 自旋密度图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#973" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.7.3 自旋极化态密度
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#98-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8 实例：Fe 磁性计算
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.8 实例：Fe 磁性计算">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#981-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.1 铁磁 Fe 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#982-fe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.2 反铁磁 Fe 计算
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#983" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.3 结果对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#984" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8.4 与实验对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#99" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9 常见问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.9 常见问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#991" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.1 磁矩不收敛
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#992" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.2 初始磁矩设置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#993" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.3 反铁磁对称性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#994" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.9.4 计算时间长
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#910" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10 总结
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.10 总结">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#9101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.1 核心要点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.2 关键参数总结
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.10.3 下节课预告
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#911_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.11 课后练习
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.11 课后练习">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        基础题（必做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考题（选做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实践题（预习）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="_1">第九课 磁性计算 完整教程<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p><strong>版本</strong>: v1.0<br />
+<strong>更新日期</strong>: 2026-05-06<br />
+<strong>预计阅读时间</strong>: 45 分钟</p>
+<hr />
+<h2 id="91">9.1 引言<a class="headerlink" href="#91" title="Permanent link">&para;</a></h2>
+<h3 id="911">9.1.1 为什么学磁性计算？<a class="headerlink" href="#911" title="Permanent link">&para;</a></h3>
+<p>磁性是材料最重要的物理性质之一，直接决定了材料在信息技术、能源、医疗等领域的应用：</p>
+<ul>
+<li><strong>数据存储</strong>: 硬盘、磁带</li>
+<li><strong>传感器</strong>: 磁传感器、霍尔传感器</li>
+<li><strong>电机</strong>: 永磁电机、变压器</li>
+<li><strong>医疗</strong>: MRI 成像</li>
+<li><strong>自旋电子学</strong>: 自旋阀、磁隧道结</li>
+</ul>
+<p>通过 DFT 计算，我们可以在实验前预测材料的磁性，指导磁性材料设计。</p>
+<h3 id="912">9.1.2 本课学习目标<a class="headerlink" href="#912" title="Permanent link">&para;</a></h3>
+<p>学完本课后，你将能够：</p>
+<ol>
+<li>理解磁性的物理来源和分类</li>
+<li>掌握 VASP 自旋极化计算流程</li>
+<li>能够设置正确的 INCAR 参数</li>
+<li>能够从 OUTCAR 提取磁矩数据</li>
+<li>能够分析铁磁和反铁磁序</li>
+<li>能够绘制磁矩分布图和自旋密度图</li>
+</ol>
+<h3 id="913">9.1.3 先修知识回顾<a class="headerlink" href="#913" title="Permanent link">&para;</a></h3>
+<p>本课需要以下先修知识：</p>
+<ul>
+<li><strong>第一课</strong>: DFT 基本概念</li>
+<li><strong>第二课</strong>: 赝势、基组、SCF、K 点</li>
+<li><strong>第三课</strong>: VASP 输入文件</li>
+<li><strong>第四课</strong>: 第一个 VASP 计算实战</li>
+<li><strong>第五课</strong>: 结构优化计算</li>
+<li><strong>第六课</strong>: 能带结构计算</li>
+<li><strong>第七课</strong>: 态密度计算</li>
+<li><strong>第八课</strong>: 光学性质计算</li>
+</ul>
+<p>特别是第七课的态密度计算，因为磁性计算也需要分析自旋极化的态密度。</p>
+<hr />
+<h2 id="92">9.2 磁性理论基础<a class="headerlink" href="#92" title="Permanent link">&para;</a></h2>
+<h3 id="921">9.2.1 磁性来源<a class="headerlink" href="#921" title="Permanent link">&para;</a></h3>
+<p>磁性来源于电子的两种运动：</p>
+<ol>
+<li><strong>自旋运动</strong>: 电子具有内禀自旋角动量，产生自旋磁矩</li>
+<li><strong>轨道运动</strong>: 电子绕核运动产生轨道磁矩</li>
+</ol>
+<p><strong>总磁矩</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>μ_total = μ_spin + μ_orbital
+</code></pre></div></p>
+<p>对于 3d 过渡金属，自旋磁矩占主导，轨道磁矩通常被晶体场淬灭。</p>
+<h3 id="922">9.2.2 磁性分类<a class="headerlink" href="#922" title="Permanent link">&para;</a></h3>
+<p>根据磁矩排列方式，磁性分为：</p>
+<p><strong>铁磁性 (Ferromagnetic, FM)</strong>:
+- 所有磁矩平行排列
+- 总磁矩大
+- 示例：Fe, Co, Ni
+- 应用：永磁体、数据存储</p>
+<p><strong>反铁磁性 (Antiferromagnetic, AFM)</strong>:
+- 相邻磁矩反平行排列
+- 总磁矩为零
+- 示例：MnO, FeO, NiO
+- 应用：交换偏置、自旋阀</p>
+<p><strong>亚铁磁性 (Ferrimagnetic)</strong>:
+- 磁矩反平行排列但不等量
+- 总磁矩中等
+- 示例：Fe₃O₄, 铁氧体
+- 应用：变压器、电感</p>
+<p><strong>顺磁性 (Paramagnetic)</strong>:
+- 无外场时磁矩无序
+- 有外场时部分有序
+- 示例：Al, Pt
+- 应用：MRI 造影剂</p>
+<h3 id="923">9.2.3 关键物理量<a class="headerlink" href="#923" title="Permanent link">&para;</a></h3>
+<p><strong>磁矩</strong>:
+- 单位：玻尔磁子 (μ_B)
+- 1 μ_B = 9.274 × 10⁻²⁴ J/T
+- 原子磁矩：按原子分解
+- 总磁矩：所有原子之和</p>
+<p><strong>磁化强度</strong>:
+- 单位体积的磁矩
+- M = μ/V
+- 单位：emu/cm³ 或 A/m</p>
+<p><strong>居里温度 (T_C)</strong>:
+- 铁磁→顺磁的相变温度
+- Fe: 1043 K
+- Co: 1388 K
+- Ni: 627 K</p>
+<p><strong>奈尔温度 (T_N)</strong>:
+- 反铁磁→顺磁的相变温度
+- MnO: 116 K
+- FeO: 198 K</p>
+<h3 id="924">9.2.4 交换相互作用<a class="headerlink" href="#924" title="Permanent link">&para;</a></h3>
+<p>磁性来源于电子间的交换相互作用：</p>
+<p><strong>海森堡模型</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>H = -J Σ S_i · S_j
+</code></pre></div></p>
+<ul>
+<li>J &gt; 0: 铁磁耦合</li>
+<li>J &lt; 0: 反铁磁耦合</li>
+<li>J 的大小决定居里/奈尔温度</li>
+</ul>
+<p><strong>DFT 计算</strong>:
+- 通过比较 FM 和 AFM 的能量差
+- 提取交换常数 J
+- 预测磁有序温度</p>
+<hr />
+<h2 id="93">9.3 自旋极化计算<a class="headerlink" href="#93" title="Permanent link">&para;</a></h2>
+<h3 id="931-vasp">9.3.1 VASP 计算方法<a class="headerlink" href="#931-vasp" title="Permanent link">&para;</a></h3>
+<p>VASP 使用<strong>自旋极化 DFT</strong>计算磁性：</p>
+<ol>
+<li><strong>允许自旋向上和向下有不同的电子密度</strong>:</li>
+<li>n↑(r) ≠ n↓(r)</li>
+<li>
+<p>磁矩密度：m(r) = n↑(r) - n↓(r)</p>
+</li>
+<li>
+<p><strong>自洽求解 Kohn-Sham 方程</strong>:</p>
+</li>
+<li>分别求解自旋向上和向下的波函数</li>
+<li>
+<p>考虑交换关联势的自旋依赖</p>
+</li>
+<li>
+<p><strong>计算总能量和磁矩</strong>:</p>
+</li>
+<li>比较不同磁有序的能量</li>
+<li>确定基态磁性</li>
+</ol>
+<h3 id="932">9.3.2 计算流程<a class="headerlink" href="#932" title="Permanent link">&para;</a></h3>
+<p>磁性计算的基本流程：</p>
+<p><strong>步骤 1：结构准备</strong>
+- 优化晶体结构
+- 构建磁性超胞（如果需要）
+- 设置初始磁矩</p>
+<p><strong>步骤 2：自旋极化计算</strong>
+- ISPIN=2 激活自旋极化
+- MAGMOM 设置初始磁矩
+- 自洽计算</p>
+<p><strong>步骤 3：结果分析</strong>
+- 提取总磁矩
+- 分析原子磁矩
+- 绘制自旋密度</p>
+<h3 id="933">9.3.3 输出文件<a class="headerlink" href="#933" title="Permanent link">&para;</a></h3>
+<p>VASP 磁性计算输出：</p>
+<ul>
+<li><strong>OUTCAR</strong>: 包含磁矩信息</li>
+<li>总磁矩</li>
+<li>原子磁矩（按轨道分解）</li>
+<li><strong>OSZICAR</strong>: 每步磁矩</li>
+<li><strong>CONTCAR</strong>: 优化后结构</li>
+<li><strong>CHGCAR</strong>: 电荷密度（包含自旋信息）</li>
+</ul>
+<hr />
+<h2 id="94-incar">9.4 INCAR 参数详解<a class="headerlink" href="#94-incar" title="Permanent link">&para;</a></h2>
+<h3 id="941-ispin">9.4.1 ISPIN 参数<a class="headerlink" href="#941-ispin" title="Permanent link">&para;</a></h3>
+<p><strong>ISPIN=1</strong>: 非自旋极化计算
+- 自旋向上和向下电子密度相同
+- 适用于非磁性材料
+- 计算速度快</p>
+<p><strong>ISPIN=2</strong>: 自旋极化计算
+- 自旋向上和向下电子密度可以不同
+- 适用于磁性材料
+- 计算速度稍慢（约 1.5×）</p>
+<p><strong>设置建议</strong>:
+- 磁性材料：必须 ISPIN=2
+- 非磁性材料：ISPIN=1（节省时间）
+- 不确定：先 ISPIN=2 测试</p>
+<h3 id="942-magmom">9.4.2 MAGMOM 参数<a class="headerlink" href="#942-magmom" title="Permanent link">&para;</a></h3>
+<p><strong>MAGMOM</strong>: 设置初始磁矩</p>
+<p><strong>格式</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>MAGMOM = n1*m1 n2*m2 n3*m3 ...
+</code></pre></div></p>
+<ul>
+<li>n: 原子数（连续相同磁矩可合并）</li>
+<li>m: 初始磁矩值（μ_B）</li>
+<li>正号：自旋向上</li>
+<li>负号：自旋向下</li>
+</ul>
+<p><strong>示例</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># 4 原子，全部 2.0 μ_B 向上
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>MAGMOM = 4*2.0
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a># 4 原子，反铁磁
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>MAGMOM = 2*2.0 2*-2.0
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a># 不同原子不同磁矩
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>MAGMOM = 2*2.0 2*0.5 4*-1.0
+</code></pre></div></p>
+<p><strong>初始磁矩的重要性</strong>:
+- 帮助 SCF 收敛到正确的磁性态
+- 不设置可能收敛到非磁性态
+- 建议根据实验或文献设置</p>
+<h3 id="943-lnoncollinear">9.4.3 LNONCOLLINEAR 参数<a class="headerlink" href="#943-lnoncollinear" title="Permanent link">&para;</a></h3>
+<p><strong>LNONCOLLINEAR=.FALSE.</strong>: 共线磁性
+- 磁矩只能沿 z 轴（向上或向下）
+- 适用于大多数情况
+- 计算速度快</p>
+<p><strong>LNONCOLLINEAR=.TRUE.</strong>: 非共线磁性
+- 磁矩可以指向任意方向
+- 适用于螺旋磁序、斯格明子
+- 需要设置 SAXIS
+- 计算速度慢（约 3×）</p>
+<p><strong>设置建议</strong>:
+- 简单铁磁/反铁磁：LNONCOLLINEAR=.FALSE.
+- 复杂磁序：LNONCOLLINEAR=.TRUE.</p>
+<h3 id="944">9.4.4 其他相关参数<a class="headerlink" href="#944" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>推荐值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISMEAR</td>
+<td>1</td>
+<td>Methfessel-Paxton（金属）</td>
+</tr>
+<tr>
+<td>SIGMA</td>
+<td>0.1</td>
+<td>展宽（金属）</td>
+</tr>
+<tr>
+<td>LCHARG</td>
+<td>.TRUE.</td>
+<td>保存电荷密度</td>
+</tr>
+<tr>
+<td>LWAVE</td>
+<td>.FALSE.</td>
+<td>不保存波函数</td>
+</tr>
+<tr>
+<td>ICHARG</td>
+<td>0</td>
+<td>从原子电荷开始</td>
+</tr>
+</tbody>
+</table>
+<h3 id="945-incar">9.4.5 铁磁计算 INCAR<a class="headerlink" href="#945-incar" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>SYSTEM = Fe_FM
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ENCUT = 450
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>ISMEAR = 1
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>SIGMA = 0.1
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>IBRION = 2
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>NSW = 50
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>ISPIN = 2
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>MAGMOM = 4*2.0
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>LCHARG = .TRUE.
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>LWAVE = .FALSE.
+</code></pre></div>
+<h3 id="946-incar">9.4.6 反铁磁计算 INCAR<a class="headerlink" href="#946-incar" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>SYSTEM = Fe_AFM
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ENCUT = 450
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ISMEAR = 1
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>SIGMA = 0.1
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>IBRION = 2
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>NSW = 50
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>ISPIN = 2
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>MAGMOM = 2*2.0 2*-2.0
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>LCHARG = .TRUE.
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>LWAVE = .FALSE.
+</code></pre></div>
+<hr />
+<h2 id="95">9.5 磁矩分析<a class="headerlink" href="#95" title="Permanent link">&para;</a></h2>
+<h3 id="951-outcar">9.5.1 从 OUTCAR 提取<a class="headerlink" href="#951-outcar" title="Permanent link">&para;</a></h3>
+<p>OUTCAR 中的磁矩信息：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>magnetization (x)
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a># of ion    s       p       d       total
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>1         0.15    0.05    2.10    2.30
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>2         0.15    0.05    2.10    2.30
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>3         0.15    0.05    2.10    2.30
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>4         0.15    0.05    2.10    2.30
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>total magnetization
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>2.30 0.20 8.40 9.20
+</code></pre></div>
+<p><strong>解读</strong>:
+- 每行：一个原子的磁矩
+- 列：s, p, d 轨道贡献和总磁矩
+- 最后：所有原子之和</p>
+<h3 id="952-python">9.5.2 Python 提取脚本<a class="headerlink" href="#952-python" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_magnetization</span><span class="p">(</span><span class="n">outcar</span><span class="o">=</span><span class="s1">&#39;OUTCAR&#39;</span><span class="p">):</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="sd">    从 OUTCAR 读取磁矩数据</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="sd">    返回:</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="sd">        atom_moments: 原子磁矩列表</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="sd">        total_moment: 总磁矩</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">outcar</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        <span class="n">lines</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">atom_moments</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>    <span class="n">total_moment</span> <span class="o">=</span> <span class="kc">None</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    <span class="n">in_magnetization</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>        <span class="k">if</span> <span class="s1">&#39;magnetization (&#39;</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>            <span class="n">in_magnetization</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>            <span class="c1"># 跳过两行标题</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>            <span class="k">continue</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>        <span class="k">if</span> <span class="n">in_magnetization</span><span class="p">:</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>            <span class="k">if</span> <span class="s1">&#39;total magnetization&#39;</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>                <span class="c1"># 读取总磁矩</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>                <span class="n">parts</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>                <span class="n">total_moment</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>                <span class="k">break</span>
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>            <span class="n">parts</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">:</span>
+<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>                <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>                    <span class="n">ion</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>                    <span class="n">s</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>                    <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>                    <span class="n">d</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>                    <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span>
+<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>                    <span class="n">atom_moments</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>                        <span class="s1">&#39;ion&#39;</span><span class="p">:</span> <span class="n">ion</span><span class="p">,</span>
+<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>                        <span class="s1">&#39;s&#39;</span><span class="p">:</span> <span class="n">s</span><span class="p">,</span>
+<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>                        <span class="s1">&#39;p&#39;</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
+<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>                        <span class="s1">&#39;d&#39;</span><span class="p">:</span> <span class="n">d</span><span class="p">,</span>
+<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>                        <span class="s1">&#39;total&#39;</span><span class="p">:</span> <span class="n">total</span>
+<a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a>                    <span class="p">})</span>
+<a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a>                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+<a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a>                    <span class="k">continue</span>
+<a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a>
+<a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a>    <span class="k">return</span> <span class="n">atom_moments</span><span class="p">,</span> <span class="n">total_moment</span>
+<a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a>
+<a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a><span class="c1"># 使用示例</span>
+<a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a><span class="n">atom_moments</span><span class="p">,</span> <span class="n">total_moment</span> <span class="o">=</span> <span class="n">read_magnetization</span><span class="p">(</span><span class="s1">&#39;OUTCAR&#39;</span><span class="p">)</span>
+<a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;总磁矩：</span><span class="si">{</span><span class="n">total_moment</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> μ_B&quot;</span><span class="p">)</span>
+<a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a><span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atom_moments</span><span class="p">:</span>
+<a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;原子 </span><span class="si">{</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;ion&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;total&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> μ_B (s=</span><span class="si">{</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;s&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, p=</span><span class="si">{</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;p&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, d=</span><span class="si">{</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;d&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="953">9.5.3 总磁矩计算<a class="headerlink" href="#953" title="Permanent link">&para;</a></h3>
+<p><strong>总磁矩</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>μ_total = Σ μ_i
+</code></pre></div></p>
+<p><strong>铁磁</strong>:
+- 所有 μ_i 同号
+- μ_total 大
+- 示例：Fe (4 原子) = 4 × 2.2 = 8.8 μ_B</p>
+<p><strong>反铁磁</strong>:
+- μ_i 正负抵消
+- μ_total ≈ 0
+- 示例：Fe (4 原子 AFM) = 2 × 2.2 + 2 × (-2.2) = 0 μ_B</p>
+<h3 id="954">9.5.4 原子磁矩分解<a class="headerlink" href="#954" title="Permanent link">&para;</a></h3>
+<p><strong>轨道贡献</strong>:
+- s 轨道：通常小（0.1-0.2 μ_B）
+- p 轨道：通常小（0.05-0.1 μ_B）
+- d 轨道：主导（1.5-3.0 μ_B）</p>
+<p><strong>分析意义</strong>:
+- 确定磁性来源
+- 指导材料设计
+- 理解物理机制</p>
+<hr />
+<h2 id="96">9.6 反铁磁序设置<a class="headerlink" href="#96" title="Permanent link">&para;</a></h2>
+<h3 id="961-magmom">9.6.1 MAGMOM 设置方法<a class="headerlink" href="#961-magmom" title="Permanent link">&para;</a></h3>
+<p><strong>基本原则</strong>:
+- 正号：自旋向上
+- 负号：自旋向下
+- 大小：根据实验或文献</p>
+<p><strong>4 原子超胞反铁磁</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>MAGMOM = 2*2.0 2*-2.0
+</code></pre></div>
+- 原子 1-2：+2.0 μ_B（向上）
+- 原子 3-4：-2.0 μ_B（向下）</p>
+<p><strong>8 原子超胞 G 型反铁磁</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>MAGMOM = 4*2.0 4*-2.0
+</code></pre></div>
+- 原子 1-4：+2.0 μ_B
+- 原子 5-8：-2.0 μ_B</p>
+<h3 id="962">9.6.2 超胞构建<a class="headerlink" href="#962" title="Permanent link">&para;</a></h3>
+<p><strong>为什么需要超胞？</strong>
+- 原胞可能无法描述反铁磁序
+- 需要包含磁性子晶格
+- 保持对称性</p>
+<p><strong>构建方法</strong>:
+1. 确定磁序类型
+2. 构建足够大的超胞
+3. 设置 MAGMOM</p>
+<p><strong>示例：MnO 反铁磁</strong>
+- 原胞：4 Mn + 4 O
+- 超胞：2×2×2 = 32 Mn + 32 O
+- MAGMOM：16<em>3.0 16</em>-3.0（Mn）+ 32*0.0（O）</p>
+<h3 id="963">9.6.3 常见反铁磁结构<a class="headerlink" href="#963" title="Permanent link">&para;</a></h3>
+<p><strong>A 型反铁磁</strong>:
+- 层内铁磁，层间反铁磁
+- 示例：LaMnO₃
+- MAGMOM：按层设置</p>
+<p><strong>C 型反铁磁</strong>:
+- 链内铁磁，链间反铁磁
+- 示例：KFeF₃
+- MAGMOM：按链设置</p>
+<p><strong>G 型反铁磁</strong>:
+- 所有近邻反铁磁
+- 示例：MnO, NiO
+- MAGMOM：交替设置</p>
+<h3 id="964">9.6.4 对称性考虑<a class="headerlink" href="#964" title="Permanent link">&para;</a></h3>
+<p><strong>对称性破缺</strong>:
+- 反铁磁序会降低对称性
+- 需要关闭对称性（ISYM=0）
+- 或手动设置对称性</p>
+<p><strong>设置建议</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ISYM = 0  # 关闭对称性
+</code></pre></div></p>
+<hr />
+<h2 id="97">9.7 磁性图绘制<a class="headerlink" href="#97" title="Permanent link">&para;</a></h2>
+<h3 id="971">9.7.1 磁矩分布图<a class="headerlink" href="#971" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot_moment_distribution</span><span class="p">(</span><span class="n">atom_moments</span><span class="p">):</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;绘制磁矩分布图&quot;&quot;&quot;</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">ions</span> <span class="o">=</span> <span class="p">[</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;ion&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atom_moments</span><span class="p">]</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="n">moments</span> <span class="o">=</span> <span class="p">[</span><span class="n">atom</span><span class="p">[</span><span class="s1">&#39;total&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atom_moments</span><span class="p">]</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;red&#39;</span> <span class="k">if</span> <span class="n">m</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">&#39;blue&#39;</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">moments</span><span class="p">]</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">ions</span><span class="p">,</span> <span class="n">moments</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Atom index&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;Magnetic moment (μ_B)&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">&#39;Atomic Magnetic Moments&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;moment_distribution.png&#39;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a><span class="c1"># 使用示例</span>
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="n">plot_moment_distribution</span><span class="p">(</span><span class="n">atom_moments</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="972">9.7.2 自旋密度图<a class="headerlink" href="#972" title="Permanent link">&para;</a></h3>
+<p><strong>自旋密度</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ρ_spin(r) = n↑(r) - n↓(r)
+</code></pre></div></p>
+<p><strong>可视化方法</strong>:
+- 使用 VESTA 加载 CHGCAR
+- 显示等值面
+- 红色：自旋向上
+- 蓝色：自旋向下</p>
+<p><strong>VESTA 设置</strong>:
+1. 打开 CHGCAR
+2. Edit → Isosurface
+3. 设置等值面值（如 ±0.01）
+4. 选择颜色（红/蓝）</p>
+<h3 id="973">9.7.3 自旋极化态密度<a class="headerlink" href="#973" title="Permanent link">&para;</a></h3>
+<p><strong>计算方法</strong>:
+- 与第七课相同
+- 设置 LORBIT=11
+- 分别绘制自旋向上和向下</p>
+<p><strong>Python 绘图</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot_spin_polarized_dos</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">dos_up</span><span class="p">,</span> <span class="n">dos_down</span><span class="p">):</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;绘制自旋极化态密度&quot;&quot;&quot;</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">dos_up</span><span class="p">,</span> <span class="s1">&#39;r-&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Spin up&#39;</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="o">-</span><span class="n">dos_down</span><span class="p">,</span> <span class="s1">&#39;b-&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Spin down&#39;</span><span class="p">)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;black&#39;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">&#39;Energy (eV)&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">&#39;DOS (states/eV)&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;spin_polarized_dos.png&#39;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></p>
+<hr />
+<h2 id="98-fe">9.8 实例：Fe 磁性计算<a class="headerlink" href="#98-fe" title="Permanent link">&para;</a></h2>
+<h3 id="981-fe">9.8.1 铁磁 Fe 计算<a class="headerlink" href="#981-fe" title="Permanent link">&para;</a></h3>
+<p><strong>结构</strong>: BCC Fe
+- 晶格常数：2.87 Å
+- 2 原子/原胞</p>
+<p><strong>INCAR</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>SYSTEM = Fe_FM
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ENCUT = 450
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>ISMEAR = 1
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>SIGMA = 0.1
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>IBRION = 2
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>NSW = 50
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>ISPIN = 2
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>MAGMOM = 2*2.0
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>LCHARG = .TRUE.
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>LWAVE = .FALSE.
+</code></pre></div></p>
+<p><strong>预期结果</strong>:
+- 磁矩：2.2 μ_B/atom
+- 总磁矩：4.4 μ_B
+- d 轨道主导</p>
+<h3 id="982-fe">9.8.2 反铁磁 Fe 计算<a class="headerlink" href="#982-fe" title="Permanent link">&para;</a></h3>
+<p><strong>结构</strong>: 需要超胞
+- 2×2×2 超胞 = 16 原子
+- MAGMOM = 8<em>2.0 8</em>-2.0</p>
+<p><strong>INCAR</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>SYSTEM = Fe_AFM
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>ENCUT = 450
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>ISMEAR = 1
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>SIGMA = 0.1
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>IBRION = 2
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>NSW = 50
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>ISPIN = 2
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>MAGMOM = 8*2.0 8*-2.0
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>LCHARG = .TRUE.
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>LWAVE = .FALSE.
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>ISYM = 0
+</code></pre></div></p>
+<p><strong>预期结果</strong>:
+- 磁矩：±2.2 μ_B/atom
+- 总磁矩：0 μ_B
+- 能量高于铁磁</p>
+<h3 id="983">9.8.3 结果对比<a class="headerlink" href="#983" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>铁磁</th>
+<th>反铁磁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>磁矩/atom</td>
+<td>2.2 μ_B</td>
+<td>±2.2 μ_B</td>
+</tr>
+<tr>
+<td>总磁矩</td>
+<td>4.4 μ_B</td>
+<td>0 μ_B</td>
+</tr>
+<tr>
+<td>能量</td>
+<td>基态</td>
+<td>高 0.1 eV</td>
+</tr>
+<tr>
+<td>态密度</td>
+<td>自旋分裂</td>
+<td>对称</td>
+</tr>
+</tbody>
+</table>
+<h3 id="984">9.8.4 与实验对比<a class="headerlink" href="#984" title="Permanent link">&para;</a></h3>
+<p><strong>实验值</strong>:
+- 磁矩：2.2 μ_B/atom
+- 居里温度：1043 K
+- 晶格常数：2.87 Å</p>
+<p><strong>PBE 计算</strong>:
+- 磁矩：2.2 μ_B/atom（一致）
+- 晶格常数：2.83 Å（低估 1.4%）
+- 居里温度：需额外计算</p>
+<hr />
+<h2 id="99">9.9 常见问题<a class="headerlink" href="#99" title="Permanent link">&para;</a></h2>
+<h3 id="991">9.9.1 磁矩不收敛<a class="headerlink" href="#991" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>: SCF 计算磁矩振荡</p>
+<p><strong>原因</strong>:
+- 初始磁矩设置不当
+- mixing_beta 过大
+- 体系复杂</p>
+<p><strong>解决</strong>:
+- 调整 MAGMOM
+- 减小 mixing_beta（0.1-0.2）
+- 增加 mixing_ndim（8-12）</p>
+<h3 id="992">9.9.2 初始磁矩设置<a class="headerlink" href="#992" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>: 不知道如何设置 MAGMOM</p>
+<p><strong>方法</strong>:
+1. 查阅文献实验值
+2. 使用类似材料的值
+3. 从 1.0-3.0 μ_B 开始测试
+4. 检查收敛后的磁矩</p>
+<h3 id="993">9.9.3 反铁磁对称性<a class="headerlink" href="#993" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>: 反铁磁计算对称性报错</p>
+<p><strong>原因</strong>:
+- 反铁磁序破缺对称性
+- ISYM 默认值不兼容</p>
+<p><strong>解决</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ISYM = 0  # 关闭对称性
+</code></pre></div></p>
+<h3 id="994">9.9.4 计算时间长<a class="headerlink" href="#994" title="Permanent link">&para;</a></h3>
+<p><strong>问题</strong>: 自旋极化计算太慢</p>
+<p><strong>原因</strong>:
+- 需要计算两套波函数
+- 约 1.5× 非自旋极化时间</p>
+<p><strong>优化</strong>:
+- 使用更少的 NBANDS
+- 减少 K 点密度（测试阶段）
+- 使用更少的 NSW</p>
+<hr />
+<h2 id="910">9.10 总结<a class="headerlink" href="#910" title="Permanent link">&para;</a></h2>
+<h3 id="9101">9.10.1 核心要点<a class="headerlink" href="#9101" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>磁性来源</strong>: 电子自旋和轨道运动</li>
+<li><strong>磁性分类</strong>: 铁磁、反铁磁、亚铁磁、顺磁</li>
+<li><strong>计算参数</strong>: ISPIN=2, MAGMOM</li>
+<li><strong>磁矩分析</strong>: 总磁矩、原子磁矩、轨道分解</li>
+<li><strong>反铁磁设置</strong>: 超胞、MAGMOM 正负号</li>
+</ol>
+<h3 id="9102">9.10.2 关键参数总结<a class="headerlink" href="#9102" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>铁磁</th>
+<th>反铁磁</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISPIN</td>
+<td>2</td>
+<td>2</td>
+<td>自旋极化</td>
+</tr>
+<tr>
+<td>MAGMOM</td>
+<td>4*2.0</td>
+<td>2<em>2.0 2</em>-2.0</td>
+<td>初始磁矩</td>
+</tr>
+<tr>
+<td>ISYM</td>
+<td>默认</td>
+<td>0</td>
+<td>对称性</td>
+</tr>
+<tr>
+<td>LNONCOLLINEAR</td>
+<td>.FALSE.</td>
+<td>.FALSE.</td>
+<td>非共线</td>
+</tr>
+</tbody>
+</table>
+<h3 id="9103">9.10.3 下节课预告<a class="headerlink" href="#9103" title="Permanent link">&para;</a></h3>
+<p><strong>第十课：表面计算</strong>
+- 表面模型构建
+- 表面能计算
+- 吸附能计算
+- 表面态分析</p>
+<hr />
+<h2 id="911_1">9.11 课后练习<a class="headerlink" href="#911_1" title="Permanent link">&para;</a></h2>
+<h3 id="_2">基础题（必做）<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>磁性分类</strong>: 描述铁磁性、反铁磁性、亚铁磁性的区别。</p>
+</li>
+<li>
+<p><strong>参数设置</strong>: 写出铁磁和反铁磁计算的推荐 INCAR 配置。</p>
+</li>
+<li>
+<p><strong>ISPIN 参数</strong>: ISPIN=1 和 ISPIN=2 有什么区别？</p>
+</li>
+<li>
+<p><strong>磁矩分析</strong>: 如何从 OUTCAR 文件中提取原子磁矩？</p>
+</li>
+<li>
+<p><strong>MAGMOM 设置</strong>: 如何设置 4 原子超胞的反铁磁初始磁矩？</p>
+</li>
+</ol>
+<h3 id="_3">思考题（选做）<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>初始磁矩</strong>: 为什么需要设置初始磁矩？不设置会怎样？</p>
+</li>
+<li>
+<p><strong>非共线磁性</strong>: 什么是非共线磁性？什么情况下需要使用？</p>
+</li>
+</ol>
+<h3 id="_4">实践题（预习）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>实际计算</strong>: 对 Fe 晶体进行铁磁和反铁磁计算，比较磁矩和能量。</li>
+</ol>
+<hr />
+<p><strong>文档版本</strong>: v1.0<br />
+<strong>创建日期</strong>: 2026-05-06<br />
+<strong>状态</strong>: ✅ 完成</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/example/dft-tutorial" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
